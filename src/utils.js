@@ -1,5 +1,3 @@
-const  express = require('express');
-
 function timeStamp() {
     // Create a date object with the current time
       var now = new Date();
@@ -27,7 +25,7 @@ function timeStamp() {
       }
     
     // Return the formatted string
-    const stamp = date.join("_")+ time.join("_");
+    const stamp = date.join("_")+ time;
       return stamp
     }
 
