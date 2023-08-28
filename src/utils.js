@@ -25,27 +25,10 @@ function timeStamp() {
       }
     
     // Return the formatted string
-    const stamp = date.join("_")+ time;
+    const stamp = date.join("_")+ time.join("-");
       return stamp
-    }
-
-    async function createPdf(doc,req,res) {
-      const{title , content} = req.body
-      let pdfContent = ``
-    
-      doc.pipe(res)
-      doc.addPage(3)
-      doc.fontSize(38).text("title", { align: 'center'})
-      doc.moveDown();
-      doc.fontSize(22).text("content", { align: 'left' })
-      doc.end()
-      doc.on('data', (chunk) => {
-        pdfContent += chunk;
-      });
-      return  Buffer.from(pdfContent).toString('base64')
     }
     
     module.exports = {
        timeStamp,
-       createPdf
       }

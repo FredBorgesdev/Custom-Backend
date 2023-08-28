@@ -1,6 +1,5 @@
 const utils = require("../utils")
-const pdf = require('pdfkit');
-
+const pdfUtils = require("./pdf_create")
 
 class Controller {
      async report(req,res){    
@@ -9,11 +8,15 @@ class Controller {
         res.setHeader('Content-disposition', `attachment; filename="${fileName}"`)
         res.setHeader('Content-type', 'application/pdf')
 
-        const doc =  new pdf();
-     
-        const pdfBase64 = await utils.createPdf(doc, req, res)
-
-         return res.status(200).end({ pdfBase64: pdfBase64 }) 
+        try {
+          const pdfBase64 = await pdfUtils.create(req.body);
+  
+          res.status(200)
+              .send(Buffer.from(pdfBase64, 'base64'));
+      } catch (error) {
+          console.error('Error creating PDF:', error);
+          res.status(500).json({ error: 'An error occurred while generating the PDF.' });
+      }
     }
 }
 module.exports =  new Controller()
