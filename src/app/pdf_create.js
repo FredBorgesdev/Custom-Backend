@@ -31,7 +31,7 @@ function drawTable(page, data, x, y, lineHeight, color) {
 
     page.setFontSize(fontSize);
 
-    const cellWidth = 150;
+    const cellWidth = 110;
     const cellHeight = lineHeight;
 
     data.forEach((row, rowIndex) => {

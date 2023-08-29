@@ -1,4 +1,4 @@
-function timeStamp() {
+function currenteTime() {
     // Create a date object with the current time
       var now = new Date();
     
@@ -28,7 +28,14 @@ function timeStamp() {
     const stamp = date.join("_")+ time.join("-");
       return stamp
     }
+
+    function timeStampConverter(ts){
+      var date =  new Date(ts)
+      const current = [date.getDate(), date.getMonth()+1, date.getFullYear() ]     
+      return current.join("/")
+    }
     
     module.exports = {
-       timeStamp,
+       currenteTime,
+       timeStampConverter
       }

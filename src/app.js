@@ -18,8 +18,8 @@ class App {
   }
 
   routes(){
-    this.server.set('base',url.BASE_URL)
-    this.server.use(url.BASE_URL,routes);
+    this.server.set('base',url.BASE_API)
+    this.server.use(url.BASE_API,routes);
   }
 }
 module.exports = new App().server;
