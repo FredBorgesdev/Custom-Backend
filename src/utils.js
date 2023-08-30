@@ -31,8 +31,10 @@ function currenteTime() {
 
     function timeStampConverter(ts){
       var date =  new Date(ts)
+      var time = [ date.getHours(), date.getMinutes(), date.getSeconds() ];
+
       const current = [date.getDate(), date.getMonth()+1, date.getFullYear() ]     
-      return current.join("/")
+      return current.join("/") + " " + time.join("-")
     }
     
     module.exports = {

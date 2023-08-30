@@ -1,10 +1,10 @@
 const timeStampConverter = require("../../utils")
 
 class Temperature {
-    constructor(value, ts) {
-        this.value = value;
+    constructor(ts,value) {
         this.ts = timeStampConverter.timeStampConverter(ts);
+        this.value = value;
     }
 }
 
-module.exports = new Temperature()
+module.exports = Temperature
