@@ -4,13 +4,14 @@ const url = require("../../urls")
 
 class Service {
     async fetchTemperature(id, startTs, endTs, token) {
+        const key = 'Temp_S3'
         try {
             const query = new URLSearchParams({
-                'keys': 'temperature',
+                'keys': key,
                 'startTs': startTs,
                 'endTs': endTs
             })
-            const response = await fetch(url.TELEMETRY + '/DEVICE/' + id + url.VALUE_TS + query, {
+            const response = await fetch(url.TELEMETRY + '/DEVICE/' + id + url.VALUE_TS + query+"&interval=21600000&limit=20000&agg=AVG", {
                 method: 'GET',
                 headers: {
                     'accept': 'application/json',
@@ -19,8 +20,7 @@ class Service {
             })
             const responseData = await response.json()
 
-            let temp = responseData.temperature.map(item => new Temperature(item.ts, item.value))
-            console.log(temp)
+            let temp = responseData.Temp_S3.map(item => new Temperature(item.ts, item.value))
 
             return temp
         } catch (error) {
