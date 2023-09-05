@@ -1,65 +1,62 @@
-const { PDFDocument, rgb } = require('pdf-lib');
+const pdf = require('pdfkit')
 
+async function create(data, res) {
+    const doc = new pdf()
 
-async function create(data) {
-    const doc = await PDFDocument.create();
-    const page = doc.addPage([600, 800]);
+    doc.pipe(res)
+    createHeader(doc)
+    createTable(data,doc)
 
-    const  nomeEstabelecimento = data.nomeEstabelecimento;
-    const crmv = data.crmv;
-    const setor = data.setor
-    const dados =  data.dados
-    const mesVigente = new Date().getMonth() + 1;
+    doc.end();
 
-    page.setFontSize(12);
-
-    const headerText = `Nome do Estabelecimento: ${nomeEstabelecimento}\nCRMV: ${crmv}\nMês Vigente: ${mesVigente}\nSetor: ${setor}`;
-    page.drawText(headerText, { x: 50, y: 750 });
-
-    const tableHeaders = ['Dia', 'Temperatura Mínima', 'Temperatura Máxima', 'Observações'];
-
-    const tableData = [tableHeaders, ...dados.map(item => [item.dia, item.tempMin, item.tempMax, item.observacoes])];
-    drawTable(page, tableData, 50, 650, 30, rgb(0, 0, 0));
-
-
-    const pdfBytes = await doc.save();
-
-    return pdfBytes;
-}
-function drawTable(page, data, x, y, lineHeight, color) {
-    const fontSize = 12;
-
-    page.setFontSize(fontSize);
-
-    const cellWidth = 110;
-    const cellHeight = lineHeight;
-
-    data.forEach((row, rowIndex) => {
-        row.forEach((cell, columnIndex) => {
-            const cellX = x + columnIndex * cellWidth;
-            const cellY = y - rowIndex * cellHeight;
-
-            // Desenha a célula
-            page.drawRectangle({
-                x: cellX,
-                y: cellY,
-                width: cellWidth,
-                height: cellHeight,
-                borderColor: color,
-                borderWidth: 1,
-            });
-
-            // Escreve o texto
-            page.drawText(cell, {
-                x: cellX + 5, // Adiciona margem interna
-                y: cellY - 15, // Ajusta a posição vertical
-                size: fontSize,
-                color,
-            });
-        });
-    });
+    return doc
 }
 
+function createTable(data,doc){
+    doc.font('Times-Roman')
+    doc.fontSize(12)
+
+    const startX = 20
+    const startY = 130
+    const cellWidth = 575
+    const cellHeight = 20
+
+
+    doc.rect(startX, startY, cellWidth, cellHeight * 2).stroke()
+
+
+}
+function createHeader(doc) {
+
+    doc.font('Times-Bold')
+    doc.fontSize(9)
+
+    // Configurar as posições das bordas
+    const startX = 20
+    const divX = 400
+    const divX2 = 200
+    const startY = 20;
+    const cellWidth = 575
+    const cellHeight = 30
+
+    // Desenhar as bordas da tabela
+    doc.rect(startX, startY, cellWidth, cellHeight).stroke()
+    doc.rect(startX + divX, startY, cellWidth - divX, cellHeight).stroke()
+    doc.rect(startX, startY, cellWidth, cellHeight * 2).stroke()
+    doc.rect(startX, startY, cellWidth, cellHeight * 3).stroke()
+    doc.rect(startX + divX2, startY * 4, cellWidth - divX2, cellHeight).stroke()
+
+    // Cabeçalho da tabela
+    doc.text('Nome do Estabelecimento', startX + 5, startY + 5)
+
+    doc.text('CRMV', startX + divX + 5, startY + 5)
+
+    doc.text('Responsável Técnico', startX + 5, startY * 3 - 5 )
+
+    doc.text('Período do Relatório', startX + 5, startY * 4+5 )
+
+    doc.text('Equipamento/Setor', startX + divX2 + 5, startY * 4+5)
+}
 module.exports = {
     create
 }
