@@ -5,26 +5,68 @@ async function create(data, res) {
 
     doc.pipe(res)
     createHeader(doc)
-    createTable(data,doc)
+    createTable(data, doc)
 
     doc.end();
 
     return doc
 }
 
-function createTable(data,doc){
-    doc.font('Times-Roman')
-    doc.fontSize(12)
-
+function createTable(data, doc) {
+    tableHeader(doc)
     const startX = 20
-    const startY = 130
     const cellWidth = 575
+    const dayXDiv = 50
+
+    const startY = 130
     const cellHeight = 20
 
 
+}
+
+function tableHeader(doc){
+    doc.font('Times-Bold')
+    doc.fontSize(12)
+
+    const startX = 20
+    const dayXDiv = 50
+
+    const morningXStart = startX + dayXDiv
+    const sizeXdiv = 170
+
+    const lateXStart = morningXStart +sizeXdiv
+
+    const startY = 130
+    const cellHeight = 20
+
+    const sizeYDiv = startY + cellHeight
+
+    const cellWidth = 575
+
     doc.rect(startX, startY, cellWidth, cellHeight * 2).stroke()
 
+    doc.text('Dia', startX + 5, startY + 5)
+    doc.rect(startX, startY, dayXDiv, cellHeight * 2).stroke()
 
+    doc.rect(morningXStart, startY, sizeXdiv, cellHeight).fillAndStroke('green','black').stroke()
+    doc.fill('black')
+    doc.text('Manhã', morningXStart + 60, startY + 5)
+
+    doc.rect(morningXStart, startY, sizeXdiv, cellHeight * 2).stroke()
+    doc.text('MIN', morningXStart + 5, sizeYDiv + 5)
+    doc.rect(morningXStart, sizeYDiv, sizeXdiv / 2, cellHeight).stroke()
+    doc.text('MAX', morningXStart + sizeXdiv / 2 + 5, sizeYDiv + 5)
+
+    doc.rect(lateXStart, startY, sizeXdiv, cellHeight).fillAndStroke('yellow','black').stroke()
+    doc.fill('black')
+    doc.text('Tarde', lateXStart + 60, startY + 5)
+
+    doc.rect(lateXStart, startY, sizeXdiv, cellHeight * 2).stroke()
+    doc.text('MIN', lateXStart + 5, sizeYDiv + 5)
+    doc.rect(lateXStart, sizeYDiv, sizeXdiv / 2, cellHeight).stroke()
+    doc.text('MAX', lateXStart + sizeXdiv / 2 + 5, sizeYDiv + 5)
+
+    doc.text('Observações', lateXStart+ sizeXdiv + 60, startY + 5)
 }
 function createHeader(doc) {
 
@@ -51,11 +93,11 @@ function createHeader(doc) {
 
     doc.text('CRMV', startX + divX + 5, startY + 5)
 
-    doc.text('Responsável Técnico', startX + 5, startY * 3 - 5 )
+    doc.text('Responsável Técnico', startX + 5, startY * 3 - 5)
 
-    doc.text('Período do Relatório', startX + 5, startY * 4+5 )
+    doc.text('Período do Relatório', startX + 5, startY * 4 + 5)
 
-    doc.text('Equipamento/Setor', startX + divX2 + 5, startY * 4+5)
+    doc.text('Equipamento/Setor', startX + divX2 + 5, startY * 4 + 5)
 }
 module.exports = {
     create
