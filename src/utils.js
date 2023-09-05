@@ -37,6 +37,19 @@ function currenteTime() {
       return current.join("/") + " " + time.join("-")
     }
     
+    function temperatureDate(data) {
+
+      const temperatureByDay = {}
+      data.forEach(it => {
+        const day = it.ts.slice(0, 10)
+        if (!temperatureByDay[day])
+          temperatureByDay[day] = []
+    
+        temperatureByDay[day].push({ts: it.ts, value : it.value})
+      });
+      return temperatureByDay
+    }
+    
     module.exports = {
        currenteTime,
        timeStampConverter

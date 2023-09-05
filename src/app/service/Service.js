@@ -11,7 +11,7 @@ class Service {
                 'startTs': startTs,
                 'endTs': endTs
             })
-            const response = await fetch(url.TELEMETRY + '/DEVICE/' + id + url.VALUE_TS + query+"&interval=21600000&limit=20000&agg=AVG", {
+            const response = await fetch(url.TELEMETRY + '/DEVICE/' + id + url.VALUE_TS + query+"&interval=28800000&limit=2000&agg=MIN&orderBy=ASC", {
                 method: 'GET',
                 headers: {
                     'accept': 'application/json',

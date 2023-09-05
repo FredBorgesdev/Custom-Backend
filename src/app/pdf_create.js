@@ -1,4 +1,5 @@
 const pdf = require('pdfkit')
+const utils = require('../utils')
 
 async function create(data, res) {
     const doc = new pdf()
@@ -17,14 +18,35 @@ function createTable(data, doc) {
     const startX = 20
     const cellWidth = 575
     const dayXDiv = 50
+    const sizeXdiv = 170
 
-    const startY = 130
+    const morningXStart = startX + dayXDiv
+    const lateXStart = morningXStart + sizeXdiv
+
+
     const cellHeight = 20
 
 
+    //line preset borders
+    const teste = utils.temperatureDate(data)
+    console.log(teste)
+
+    data.forEach(function (item, index) {
+        //console.log(item.ts + " valor " + item.value)
+        const startY = 150 + cellHeight * (index + 1)
+
+        doc.rect(startX, startY, cellWidth, cellHeight).stroke()
+        doc.rect(morningXStart, startY, sizeXdiv, cellHeight).stroke()
+        doc.rect(lateXStart, startY, sizeXdiv, cellHeight).stroke()
+        doc.rect(morningXStart, startY, sizeXdiv / 2, cellHeight).stroke()
+        doc.rect(lateXStart, startY, sizeXdiv / 2, cellHeight).stroke()
+
+    })
+
 }
 
-function tableHeader(doc){
+
+function tableHeader(doc) {
     doc.font('Times-Bold')
     doc.fontSize(12)
 
@@ -34,7 +56,7 @@ function tableHeader(doc){
     const morningXStart = startX + dayXDiv
     const sizeXdiv = 170
 
-    const lateXStart = morningXStart +sizeXdiv
+    const lateXStart = morningXStart + sizeXdiv
 
     const startY = 130
     const cellHeight = 20
@@ -48,7 +70,7 @@ function tableHeader(doc){
     doc.text('Dia', startX + 5, startY + 5)
     doc.rect(startX, startY, dayXDiv, cellHeight * 2).stroke()
 
-    doc.rect(morningXStart, startY, sizeXdiv, cellHeight).fillAndStroke('green','black').stroke()
+    doc.rect(morningXStart, startY, sizeXdiv, cellHeight).fillAndStroke('green', 'black').stroke()
     doc.fill('black')
     doc.text('Manhã', morningXStart + 60, startY + 5)
 
@@ -57,7 +79,7 @@ function tableHeader(doc){
     doc.rect(morningXStart, sizeYDiv, sizeXdiv / 2, cellHeight).stroke()
     doc.text('MAX', morningXStart + sizeXdiv / 2 + 5, sizeYDiv + 5)
 
-    doc.rect(lateXStart, startY, sizeXdiv, cellHeight).fillAndStroke('yellow','black').stroke()
+    doc.rect(lateXStart, startY, sizeXdiv, cellHeight).fillAndStroke('yellow', 'black').stroke()
     doc.fill('black')
     doc.text('Tarde', lateXStart + 60, startY + 5)
 
@@ -66,7 +88,7 @@ function tableHeader(doc){
     doc.rect(lateXStart, sizeYDiv, sizeXdiv / 2, cellHeight).stroke()
     doc.text('MAX', lateXStart + sizeXdiv / 2 + 5, sizeYDiv + 5)
 
-    doc.text('Observações', lateXStart+ sizeXdiv + 60, startY + 5)
+    doc.text('Observações', lateXStart + sizeXdiv + 60, startY + 5)
 }
 function createHeader(doc) {
 
