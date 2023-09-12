@@ -11,7 +11,7 @@ class Service {
                 'startTs': startTs,
                 'endTs': endTs
             })
-            const response = await fetch(url.TELEMETRY + '/DEVICE/' + id + url.VALUE_TS + query+"&limit=39000&orderBy=ASC", {
+            const response = await fetch(url.TELEMETRY + '/DEVICE/' + id + url.VALUE_TS + query + "&limit=39000&orderBy=ASC", {
                 method: 'GET',
                 headers: {
                     'accept': 'application/json',
@@ -21,9 +21,6 @@ class Service {
             const responseData = await response.json()
 
             let temp = responseData.Temp_S3.map(item => new Temperature(item.ts, item.value))
-            console.log(temp)
-            console.log(responseData)
-
             return temp
         } catch (error) {
             console.error('Error fetching temperature data:', error)

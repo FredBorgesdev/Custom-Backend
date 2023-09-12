@@ -38,25 +38,50 @@ function timeStampConverter(ts) {
     if (current[i] < 10) {
       current[i] = "0" + current[i];
     }
-      if ( time[i] < 10 ) {
-        time[i] = "0" + time[i];
-      }
+    if (time[i] < 10) {
+      time[i] = "0" + time[i];
+    }
   }
 
   return current.join("/") + " " + time.join(":")
 }
 
 function temperatureDate(data) {
+  const temperatureByDay = {};
 
-  const temperatureByDay = {}
-  data.forEach(it => {
-    const day = it.ts.slice(0, 10)
-    if (!temperatureByDay[day])
-      temperatureByDay[day] = []
-
-    temperatureByDay[day].push({ ts: it.ts, value: it.value })
+  data.forEach((it) => {
+    const day = it.ts.slice(0, 10);
+    if (!temperatureByDay[day]) temperatureByDay[day] = [];
+    temperatureByDay[day].push({ ts: it.ts, value: it.value });
   });
-  return temperatureByDay
+
+  const hourBase = [6, 14, 22];
+  const filteredList = {};
+
+  Object.keys(temperatureByDay).forEach((day) => {
+    filteredList[day] = [];
+
+    hourBase.forEach((current) => {
+      let firstFound = false;
+
+      temperatureByDay[day].forEach((it) => {
+        const currentHour = new Date(it.ts);
+        const hour = currentHour.getHours();
+
+        if (hour === current && !firstFound) {
+          filteredList[day].push(it);
+          firstFound = true;
+        }
+      });
+
+      if (!firstFound) {
+        console.log(it.ts + ' ' + it.value)
+        filteredList[day].push({ ts: `${current}:00`, value: 'SM' });
+      }
+    });
+  });
+
+  return filteredList;
 }
 
 module.exports = {
