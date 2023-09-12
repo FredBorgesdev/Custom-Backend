@@ -29,6 +29,12 @@ function currenteTime() {
   return stamp
 }
 
+function addToTimestamp(date) {
+  const desiredTime = '06:00:00';
+  const dateWithTime = new Date(`${date} ${desiredTime}`);
+  return dateWithTime.getTime()
+}
+
 function timeStampConverter(ts) {
   var date = new Date(ts)
   var time = [date.getHours(), date.getMinutes(), date.getSeconds()];
@@ -86,5 +92,6 @@ function temperatureDate(data) {
 module.exports = {
   currenteTime,
   timeStampConverter,
-  temperatureDate
+  temperatureDate,
+  addToTimestamp
 }

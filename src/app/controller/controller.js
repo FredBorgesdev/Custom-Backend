@@ -11,11 +11,15 @@ class Controller {
     res.setHeader('Content-disposition', `inline; filename="${fileName}"`)
     res.setHeader('Content-type', 'application/pdf')
 
+    const id = req.id
+    const startTs = utils.addToTimestamp(req.startTs)
+    const endTs = utils.addToTimestamp(req.endTs)
+
     let temperature = ''
     try {
-      temperature = await service.fetchTemperature('c4d386c0-7abc-11ec-9260-a372f9bab905', '1690880400000', '1693558800000')
+      temperature = await service.fetchTemperature(id, startTs, endTs)
     } catch (error) {
-      console.error('Error fetching login data:', error)
+      console.error('Error fetching data:', error)
     }
 
     try {
