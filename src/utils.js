@@ -75,7 +75,6 @@ function temperatureDate(data) {
       });
 
       if (!firstFound) {
-        console.log(it.ts + ' ' + it.value)
         filteredList[day].push({ ts: `${current}:00`, value: 'SM' });
       }
     });

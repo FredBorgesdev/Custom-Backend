@@ -1,49 +1,35 @@
 const fetch = require('node-fetch');
 const Temperature = require("../models/Temperature.js")
 const url = require("../../urls")
+const auth = require('../middleware/auth.js')
+
 
 class Service {
-    async fetchTemperature(id, startTs, endTs, token) {
+    async fetchTemperature(id, startTs, endTs) {
         const key = 'Temp_S3'
+        const accessToken = auth.getAccessToken()
         try {
             const query = new URLSearchParams({
                 'keys': key,
                 'startTs': startTs,
                 'endTs': endTs
             })
-            const response = await fetch(url.TELEMETRY + '/DEVICE/' + id + url.VALUE_TS + query + "&limit=39000&orderBy=ASC", {
+            const response = await fetch(url.TELEMETRY + '/DEVICE/' + id + url.VALUE_TS + query + "&limit=9000&orderBy=ASC", {
                 method: 'GET',
                 headers: {
-                    'accept': 'application/json',
-                    'Authorization': `Bearer ${token}`
-                }
+                    'Authorization': `Bearer ${accessToken}`
+                  },
             })
-            const responseData = await response.json()
+            if(response.ok){
+                const data = await response.json()
+                let temp = data.Temp_S3.map(item => new Temperature(item.ts, item.value))
+                return temp
+            }else{
+                console.error('Erro na obtenção de temperatura: ', response.status, response.statusText, response.headers);
 
-            let temp = responseData.Temp_S3.map(item => new Temperature(item.ts, item.value))
-            return temp
+            }
         } catch (error) {
             console.error('Error fetching temperature data:', error)
-        }
-    }
-
-
-    //TODO: implementar login
-    async loginTB(user, pwd) {
-
-        try {
-            const response = await fetch(url.LOGIN_TB, {
-                method: 'POST',
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 'username': user, 'password': pwd }),
-            })
-
-            const responseData = await response.json()
-            console.log(responseData)
-
-        } catch (error) {
-            console.error('Error fetching Login data:', error.message)
-
         }
     }
 
