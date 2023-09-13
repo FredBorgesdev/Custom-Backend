@@ -1,12 +1,13 @@
 const fetch = require('node-fetch');
 const Temperature = require("../models/Temperature.js")
 const url = require("../../urls")
-const auth = require('../middleware/auth.js')
+const auth = require('../middleware/auth.js');
+const { error } = require('pdf-lib');
 
 
 class Service {
     async fetchTemperature(id, startTs, endTs) {
-        const key = 'Temp_S3'
+        const key = 'Temp_S1'
         const accessToken = auth.getAccessToken()
         try {
             const query = new URLSearchParams({
@@ -22,10 +23,11 @@ class Service {
             })
             if(response.ok){
                 const data = await response.json()
-                let temp = data.Temp_S3.map(item => new Temperature(item.ts, item.value))
+                let temp = data.Temp_S1.map(item => new Temperature(item.ts, item.value))
                 return temp
             }else{
-                console.error('Erro na obtenção de temperatura: ', response.status, response.statusText, response.headers);
+                return error
+                console.error('Erro na obtenção de temperatura: ', response.status, response.statusText);
 
             }
         } catch (error) {

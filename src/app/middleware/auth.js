@@ -40,7 +40,7 @@ async function doRefreshToken() {
             const data = await response.json();
             accessToken = data.accessToken;
             req.headers['Authorization'] = `Bearer ${accessToken}`;
-
+            setInterval(doRefreshToken, refreshTokenInterval);
         } else {
             console.error('Erro ao obter novo token de acesso: ', response.status, response.statusText);
         }
