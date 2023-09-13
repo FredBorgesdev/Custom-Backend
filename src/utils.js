@@ -48,7 +48,6 @@ function timeStampConverter(ts) {
       time[i] = "0" + time[i];
     }
   }
-
   return current.join("/") + " " + time.join(":")
 }
 

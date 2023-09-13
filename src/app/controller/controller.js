@@ -11,9 +11,9 @@ class Controller {
     res.setHeader('Content-disposition', `inline; filename="${fileName}"`)
     res.setHeader('Content-type', 'application/pdf')
 
-    const id = req.id
-    const startTs = utils.addToTimestamp(req.startTs)
-    const endTs = utils.addToTimestamp(req.endTs)
+    const id = req.body.id
+    const startTs = utils.addToTimestamp(req.body.startTs)
+    const endTs = utils.addToTimestamp(req.body.endTs)
 
     let temperature = ''
     try {
