@@ -1,20 +1,25 @@
 const pdf = require('pdfkit')
-const utils = require('../utils')
+const { temperatureDate } = require('../utils')
+const { emptyMessages } = require("../res/strings")
+const { sizes } = require("../res/values")
 
 async function create(data, res) {
-    const doc = new pdf()
+    const doc = new pdf({ size: 'A4' })
 
     doc.pipe(res)
 
-    const finalData = utils.temperatureDate(data)
+    const finalData = temperatureDate(data)
     const keys = Object.keys(finalData);
+    const firstDate = keys[0].slice(0, 10)
+    const lastDate = keys[keys.length - 1].slice(0, 10)
+    const period = (firstDate + " a " + lastDate)
 
-    const firstDate = keys[0].slice(0,10)
-    const lastDate = keys[keys.length-1].slice(0,10)
-    const period = (firstDate + " a "+ lastDate)
     createHeader(doc, period)
     createTable(finalData, doc)
-
+    doc.moveDown()
+    doc.font('Times-Roman')
+    doc.fontSize(sizes.font.f)
+    doc.text(emptyMessages.emptyDataInModel, 20)
     doc.end();
 
     return doc
@@ -22,8 +27,7 @@ async function create(data, res) {
 
 function createTable(data, doc) {
     tableHeader(doc)
-    const startX = 20
-    const cellWidth = 575
+    const startX = sizes.margin.X
     const dayXDiv = 50
     const sizeXdiv = 130
 
@@ -31,43 +35,40 @@ function createTable(data, doc) {
     const lateXStart = morningXStart + sizeXdiv
     const nightXStart = lateXStart + sizeXdiv
 
-    const cellHeight = 20
 
     //line preset borders
-
     Object.keys(data).forEach((item, index) => {
 
+        let startY = 150 + sizes.cell.height * (index + 1)
+        //if (index>=22) startY = 20 + sizes.cell.height * (index-21)
         const day = data[item]
-        const startY = 150 + cellHeight * (index + 1)
 
-        doc.rect(startX, startY, cellWidth, cellHeight).stroke()
-        doc.rect(morningXStart, startY, sizeXdiv, cellHeight).stroke()
-        doc.rect(lateXStart, startY, sizeXdiv, cellHeight).stroke()
-        doc.rect(nightXStart, startY, sizeXdiv, cellHeight).stroke()
-        doc.rect(morningXStart, startY, sizeXdiv / 2, cellHeight).stroke()
-        doc.rect(lateXStart, startY, sizeXdiv / 2, cellHeight).stroke()
-        doc.rect(nightXStart, startY, sizeXdiv / 2, cellHeight).stroke()
+        doc.rect(startX, startY, sizes.cell.width, sizes.cell.height).stroke()
+        doc.rect(morningXStart, startY, sizeXdiv, sizes.cell.height).stroke()
+        doc.rect(lateXStart, startY, sizeXdiv, sizes.cell.height).stroke()
+        doc.rect(nightXStart, startY, sizeXdiv, sizes.cell.height).stroke()
+        doc.rect(morningXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
+        doc.rect(lateXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
+        doc.rect(nightXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
 
-        doc.text(item.slice(0, 5), startX + 5, startY + 5)
-        doc.text(day[0].ts.slice(11, 20), morningXStart + 5, startY + 5)
-        doc.text(day[0].value + "C°", morningXStart + sizeXdiv / 2 + 5, startY + 5)
-        doc.text(day[1].ts.slice(11, 20), lateXStart + 5, startY + 5)
-        doc.text(day[1].value + "C°", lateXStart + sizeXdiv / 2 + 5, startY + 5)
+        doc.text(item.slice(0, sizes.margin.base), startX + sizes.margin.base, startY + sizes.margin.base)
+        doc.text(day[0].ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
+        doc.text(day[0].value, morningXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
+        doc.text(day[1].ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
+        doc.text(day[1].value, lateXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
         if (Object.keys(day)[2]) {
-            doc.text(day[2].ts.slice(11, 20), nightXStart + 5, startY + 5)
-            doc.text(day[2].value + "C°", nightXStart + sizeXdiv / 2 + 5, startY + 5)
+            doc.text(day[2].ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
+            doc.text(day[2].value, nightXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
         }
-
     })
-
 }
 
 
 function tableHeader(doc) {
     doc.font('Times-Bold')
-    doc.fontSize(12)
+    doc.fontSize(sizes.font.font12)
 
-    const startX = 20
+    const startX = sizes.margin.X
     const dayXDiv = 50
 
     const morningXStart = startX + dayXDiv
@@ -78,45 +79,43 @@ function tableHeader(doc) {
     const nightXStart = lateXStart + sizeXdiv
 
     const startY = 130
-    const cellHeight = 20
 
-    const sizeYDiv = startY + cellHeight
+    const sizeYDiv = startY + sizes.cell.height
 
-    const cellWidth = 575
 
-    doc.rect(startX, startY, cellWidth, cellHeight * 2).stroke()
+    doc.rect(startX, startY, sizes.cell.width, sizes.cell.height * 2).stroke()
 
-    doc.text('Dia', startX + 5, startY + 5)
-    doc.rect(startX, startY, dayXDiv, cellHeight * 2).stroke()
+    doc.text('Dia', startX + sizes.margin.base, startY + sizes.margin.base)
+    doc.rect(startX, startY, dayXDiv, sizes.cell.height * 2).stroke()
 
-    doc.rect(morningXStart, startY, sizeXdiv, cellHeight).fillAndStroke('green', 'black').stroke()
+    doc.rect(morningXStart, startY, sizeXdiv, sizes.cell.height).fillAndStroke('green', 'black').stroke()
     doc.fill('black')
-    doc.text('Manhã', morningXStart + 60, startY + 5)
+    doc.text('Manhã', morningXStart + 60, startY + sizes.margin.base)
 
-    doc.rect(morningXStart, startY, sizeXdiv, cellHeight * 2).stroke()
-    doc.text('Hora', morningXStart + 5, sizeYDiv + 5)
-    doc.rect(morningXStart, sizeYDiv, sizeXdiv / 2, cellHeight).stroke()
-    doc.text('C°', morningXStart + sizeXdiv / 2 + 5, sizeYDiv + 5)
+    doc.rect(morningXStart, startY, sizeXdiv, sizes.cell.height * 2).stroke()
+    doc.text('Hora', morningXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
+    doc.rect(morningXStart, sizeYDiv, sizeXdiv / 2, sizes.cell.height).stroke()
+    doc.text('C°', morningXStart + sizeXdiv / 2 + sizes.margin.base, sizeYDiv + sizes.margin.base)
 
-    doc.rect(lateXStart, startY, sizeXdiv, cellHeight).fillAndStroke('yellow', 'black').stroke()
+    doc.rect(lateXStart, startY, sizeXdiv, sizes.cell.height).fillAndStroke('yellow', 'black').stroke()
     doc.fill('black')
-    doc.text('Tarde', lateXStart + 60, startY + 5)
+    doc.text('Tarde', lateXStart + 60, startY + sizes.margin.base)
 
-    doc.rect(lateXStart, startY, sizeXdiv, cellHeight * 2).stroke()
-    doc.text('Hora', lateXStart + 5, sizeYDiv + 5)
-    doc.rect(lateXStart, sizeYDiv, sizeXdiv / 2, cellHeight).stroke()
-    doc.text('C°', lateXStart + sizeXdiv / 2 + 5, sizeYDiv + 5)
+    doc.rect(lateXStart, startY, sizeXdiv, sizes.cell.height * 2).stroke()
+    doc.text('Hora', lateXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
+    doc.rect(lateXStart, sizeYDiv, sizeXdiv / 2, sizes.cell.height).stroke()
+    doc.text('C°', lateXStart + sizeXdiv / 2 + sizes.margin.base, sizeYDiv + sizes.margin.base)
 
-    doc.rect(nightXStart, startY, sizeXdiv, cellHeight).fillAndStroke('purple', 'black').stroke()
+    doc.rect(nightXStart, startY, sizeXdiv, sizes.cell.height).fillAndStroke('purple', 'black').stroke()
     doc.fill('black')
-    doc.text('Noite', nightXStart + 60, startY + 5)
+    doc.text('Noite', nightXStart + 60, startY + sizes.margin.base)
 
-    doc.rect(nightXStart, startY, sizeXdiv, cellHeight * 2).stroke()
-    doc.text('Hora', nightXStart + 5, sizeYDiv + 5)
-    doc.rect(nightXStart, sizeYDiv, sizeXdiv / 2, cellHeight).stroke()
-    doc.text('C°', nightXStart + sizeXdiv / 2 + 5, sizeYDiv + 5)
+    doc.rect(nightXStart, startY, sizeXdiv, sizes.cell.height * 2).stroke()
+    doc.text('Hora', nightXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
+    doc.rect(nightXStart, sizeYDiv, sizeXdiv / 2, sizes.cell.height).stroke()
+    doc.text('C°', nightXStart + sizeXdiv / 2 + sizes.margin.base, sizeYDiv + sizes.margin.base)
 
-    doc.text('Observações', nightXStart + sizeXdiv + 5, startY + 5)
+    doc.text('Observações', nightXStart + sizeXdiv + sizes.margin.base, startY + sizes.margin.base)
 }
 function createHeader(doc, period) {
 
@@ -124,31 +123,29 @@ function createHeader(doc, period) {
     doc.fontSize(9)
 
     // Configurar as posições das bordas
-    const startX = 20
+    const startX = sizes.margin.X
     const divX = 400
     const divX2 = 200
     const startY = 20;
-    const cellWidth = 575
-    const cellHeight = 30
 
     // Desenhar as bordas da tabela
-    doc.rect(startX, startY, cellWidth, cellHeight).stroke()
-    doc.rect(startX + divX, startY, cellWidth - divX, cellHeight).stroke()
-    doc.rect(startX, startY, cellWidth, cellHeight * 2).stroke()
-    doc.rect(startX, startY, cellWidth, cellHeight * 3).stroke()
-    doc.rect(startX + divX2, startY * 4, cellWidth - divX2, cellHeight).stroke()
+    doc.rect(startX, startY, sizes.cell.width, sizes.cell.height30).stroke()
+    doc.rect(startX + divX, startY, sizes.cell.width - divX, sizes.cell.height30).stroke()
+    doc.rect(startX, startY, sizes.cell.width, sizes.cell.height30 * 2).stroke()
+    doc.rect(startX, startY, sizes.cell.width, sizes.cell.height30 * 3).stroke()
+    doc.rect(startX + divX2, startY * 4, sizes.cell.width - divX2, sizes.cell.height30).stroke()
 
     // Cabeçalho da tabela
-    doc.text('Nome do Estabelecimento', startX + 5, startY + 5)
+    doc.text('Nome do Estabelecimento', startX + sizes.margin.base, startY + sizes.margin.base)
 
-    doc.text('CRMV', startX + divX + 5, startY + 5)
+    doc.text('CRMV', startX + divX + sizes.margin.base, startY + sizes.margin.base)
 
-    doc.text('Responsável Técnico', startX + 5, startY * 3 - 5)
+    doc.text('Responsável Técnico', startX + sizes.margin.base, startY * 3 - sizes.margin.base)
 
-    doc.text('Período do Relatório', startX + 5, startY * 4 + 5)
-    doc.text(period, startX + 5, startY * 4 + 20)
+    doc.text('Período do Relatório', startX + sizes.margin.base, startY * 4 + sizes.margin.base)
+    doc.text(period, startX + sizes.margin.base, startY * 4 + 20)
 
-    doc.text('Equipamento/Setor', startX + divX2 + 5, startY * 4 + 5)
+    doc.text('Equipamento/Setor', startX + divX2 + sizes.margin.base, startY * 4 + sizes.margin.base)
 }
 module.exports = {
     create

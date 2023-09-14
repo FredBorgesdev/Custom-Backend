@@ -1,9 +1,6 @@
-const { nextLine } = require("pdf-lib")
 const utils = require("../../utils")
 const pdfUtils = require("../pdf_create")
 const service = require('../service/Service')
-
-
 class Controller {
   async report(req, res) {
     const fileName = 'report' + utils.currenteTime() + '.pdf'
@@ -14,10 +11,11 @@ class Controller {
     const id = req.body.id
     const startTs = utils.addToTimestamp(req.body.startTs)
     const endTs = utils.addToTimestamp(req.body.endTs)
+    const sensor = req.body.sensor
 
     let temperature = ''
     try {
-      temperature = await service.fetchTemperature(id, startTs, endTs)
+      temperature = await service.fetchTemperature(id, startTs, endTs, sensor)
     } catch (error) {
       console.error('Error fetching data:', error)
     }

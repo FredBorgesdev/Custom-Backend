@@ -5,13 +5,13 @@ const auth = require('../middleware/auth.js');
 const { error } = require('pdf-lib');
 
 
+
 class Service {
-    async fetchTemperature(id, startTs, endTs) {
-        const key = 'Temp_S1'
+    async fetchTemperature(id, startTs, endTs, sensor) {
         const accessToken = auth.getAccessToken()
         try {
             const query = new URLSearchParams({
-                'keys': key,
+                'keys': sensor,
                 'startTs': startTs,
                 'endTs': endTs
             })
@@ -19,16 +19,16 @@ class Service {
                 method: 'GET',
                 headers: {
                     'Authorization': `Bearer ${accessToken}`
-                  },
+                },
             })
-            if(response.ok){
+            if (response.ok) {
                 const data = await response.json()
-                let temp = data.Temp_S1.map(item => new Temperature(item.ts, item.value))
-                return temp
-            }else{
-                return error
-                console.error('Erro na obtenção de temperatura: ', response.status, response.statusText);
+                let temp = ''
+                temp = data.Temp_S1.map(item => new Temperature(item.ts, item.value))
 
+                return temp
+            } else {
+                return error
             }
         } catch (error) {
             console.error('Error fetching temperature data:', error)
