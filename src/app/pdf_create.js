@@ -90,7 +90,7 @@ function tableHeader(doc) {
 
     doc.rect(morningXStart, startY, sizeXdiv, sizes.cell.height).fillAndStroke('green', 'black').stroke()
     doc.fill('black')
-    doc.text('Manhã', morningXStart + 60, startY + sizes.margin.base)
+    doc.text('Manhã', morningXStart + 55, startY + sizes.margin.base)
 
     doc.rect(morningXStart, startY, sizeXdiv, sizes.cell.height * 2).stroke()
     doc.text('Hora', morningXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
@@ -99,7 +99,7 @@ function tableHeader(doc) {
 
     doc.rect(lateXStart, startY, sizeXdiv, sizes.cell.height).fillAndStroke('yellow', 'black').stroke()
     doc.fill('black')
-    doc.text('Tarde', lateXStart + 60, startY + sizes.margin.base)
+    doc.text('Tarde', lateXStart + 55, startY + sizes.margin.base)
 
     doc.rect(lateXStart, startY, sizeXdiv, sizes.cell.height * 2).stroke()
     doc.text('Hora', lateXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
@@ -108,7 +108,7 @@ function tableHeader(doc) {
 
     doc.rect(nightXStart, startY, sizeXdiv, sizes.cell.height).fillAndStroke('purple', 'black').stroke()
     doc.fill('black')
-    doc.text('Noite', nightXStart + 60, startY + sizes.margin.base)
+    doc.text('Noite', nightXStart + 55, startY + sizes.margin.base)
 
     doc.rect(nightXStart, startY, sizeXdiv, sizes.cell.height * 2).stroke()
     doc.text('Hora', nightXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
