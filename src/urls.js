@@ -4,7 +4,7 @@ const BASE_PLUGIN = '/plugins'
 const BASE_TB_URL = `http://app.iotew.com.br${BASE_API}`
 module.exports = {
     REPORT: `/report`,
-    TELEMETRY:`${BASE_TB_URL}${BASE_PLUGIN}/telemetry`,
+    TELEMETRY:`${BASE_TB_URL}${BASE_PLUGIN}/telemetry/DEVICE/`,
     LOGIN_TB: `${BASE_TB_URL}/auth/login`,
     VALUE_TS: '/values/timeseries?',
     BASE_API,
