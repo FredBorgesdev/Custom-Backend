@@ -77,7 +77,7 @@ function temperatureDate(data) {
       if (!firstFound) {
         if (current < 10)
           current = '06'
-        filteredList[day].push({ ts: `${day} ${current}:00`, value: "SM" });
+        filteredList[day].push({ ts: `${day} ${current}:00`, value: "SM*" });
       }
     });
   });
