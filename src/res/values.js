@@ -18,6 +18,9 @@ module.exports = {
         },
         divX:{
             day:50,
+            cellSize:100
+        },
+        dixY:{
             cellSize:130
         }
     }
