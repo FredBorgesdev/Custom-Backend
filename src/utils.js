@@ -49,43 +49,39 @@ function addCelsius(value) {
 }
 function temperatureDate(data) {
   const temperatureByDay = {};
-  if (!Object.keys(data).length === 0) {
-    Object.keys(data).forEach((it) => {
-      const day = it.ts.slice(0, 10);
-      if (!temperatureByDay[day]) temperatureByDay[day] = [];
-      temperatureByDay[day].push({ ts: it.ts, value: it.value });
-    });
+  Object.values(data).forEach((temp) => {
+    const day = temp.ts.slice(0, 10);
+    if (!temperatureByDay[day]) temperatureByDay[day] = [];
+    temperatureByDay[day].push({ ts: temp.ts, value: temp.value });
+  });
 
-    const hourBase = [6, 14, 22];
-    const filteredList = {};
+  const hourBase = [6, 14, 22];
+  const filteredList = {};
 
-    Object.keys(temperatureByDay).forEach((day) => {
-      filteredList[day] = [];
+  Object.keys(temperatureByDay).forEach((day) => {
+    filteredList[day] = [];
 
-      hourBase.forEach((current) => {
-        let firstFound = false;
+    hourBase.forEach((current) => {
+      let firstFound = false;
 
-        temperatureByDay[day].forEach((it) => {
-          const currentDate = new Date(it.ts);
-          const hour = currentDate.getHours();
+      temperatureByDay[day].forEach((it) => {
+        const currentDate = new Date(it.ts);
+        const hour = currentDate.getHours();
 
-          if (hour === current && !firstFound) {
-            filteredList[day].push(it);
-            firstFound = true;
-          }
-        });
-
-        if (!firstFound) {
-          if (current < 10)
-            current = '06'
-          filteredList[day].push({ ts: `${day} ${current}:00`, value: "SM" });
+        if (hour === current && !firstFound) {
+          filteredList[day].push(it);
+          firstFound = true;
         }
       });
-    });
 
-    return filteredList;
-  }
-  else return []
+      if (!firstFound) {
+        if (current < 10)
+          current = '06'
+        filteredList[day].push({ ts: `${day} ${current}:00`, value: "SM" });
+      }
+    });
+  });
+  return filteredList;
 }
 
 module.exports = {

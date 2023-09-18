@@ -2,14 +2,13 @@ const fetch = require('node-fetch');
 const Temperature = require("../models/Temperature.js")
 const { TELEMETRY, VALUE_TS } = require("../../urls")
 const { getAccessToken } = require('../middleware/auth.js');
-const { error } = require('pdf-lib');
 const validator = require("../validators/ReportResponseValidator.js")
 
 
 
 
 class Service {
-    async fetchTemperature(id, startTs, endTs, sensor, res) {
+    async fetchTemperature(id, startTs, endTs, sensor) {
         const accessToken = getAccessToken()
         try {
             const query = new URLSearchParams({
@@ -26,14 +25,13 @@ class Service {
             if (response.ok) {
                 const data = await response.json()
                 const result = await validator(data)
+
                 if (result.valid.valueOf()) {
                     const temp = data[sensor].map(item => new Temperature(item.ts, item.value));
-                    return temp;
+                    return temp
                 }
-                else {
-                    res.status(204)
-                    return []
-                }
+
+
             }
         } catch (error) {
             console.error('Error fetching temperature data:', error)
