@@ -15,13 +15,11 @@ class Controller {
 
     let temperature = ''
     try {
-      temperature = await service.fetchTemperature(id, startTs, endTs, sensor)
+      temperature = await service.fetchTemperature(id, startTs, endTs, sensor, res)
 
       await pdfUtils.create(temperature, res);
 
-      res.status(200)
     } catch (error) {
-      console.error('Error creating PDF:', error);
       res.status(500).json({ error: 'An error occurred while generating the PDF.' });
     }
   }

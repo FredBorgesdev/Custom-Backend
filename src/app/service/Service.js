@@ -9,7 +9,7 @@ const validator = require("../validators/ReportResponseValidator.js")
 
 
 class Service {
-    async fetchTemperature(id, startTs, endTs, sensor) {
+    async fetchTemperature(id, startTs, endTs, sensor, res) {
         const accessToken = getAccessToken()
         try {
             const query = new URLSearchParams({
@@ -25,16 +25,15 @@ class Service {
             })
             if (response.ok) {
                 const data = await response.json()
-                console.log(data)
-                const validationResult = await validator(data);
-                if (validationResult.valid) {
+                const result = await validator(data)
+                if (result.valid.valueOf()) {
                     const temp = data[sensor].map(item => new Temperature(item.ts, item.value));
                     return temp;
-                } else {
-                    return validationResult.errors // Ou outro valor padrão em caso de erro de validação
                 }
-            } else {
-                return error; // Ou outro valor padrão em caso de erro de resposta
+                else {
+                    res.status(204)
+                    return []
+                }
             }
         } catch (error) {
             console.error('Error fetching temperature data:', error)

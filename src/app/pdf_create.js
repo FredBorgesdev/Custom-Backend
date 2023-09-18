@@ -9,19 +9,25 @@ async function create(data, res) {
     doc.pipe(res)
 
     const finalData = temperatureDate(data)
-    const keys = Object.keys(finalData);
-    const firstDate = keys[0].slice(0, 10)
-    const lastDate = keys[keys.length - 1].slice(0, 10)
-    const period = (firstDate + " a " + lastDate)
+    const keys = Object.keys(finalData)
+    let period = ""
+    if (!keys === 0) {
+        console.log("aqui")
 
+        let firstDate = keys[0].slice(0, 10)
+        let lastDate = keys[keys.length - 1].slice(0, 10)
+        period = (firstDate + " a " + lastDate)
+        createTable(finalData, doc)
+    }
     createHeader(doc, period)
-    createTable(finalData, doc)
+    
     doc.moveDown()
     doc.font('Times-Roman')
     doc.fontSize(sizes.font.f)
     doc.text(emptyMessages.emptyDataInModel, 20)
     doc.end();
 
+    res.status(200)
     return doc
 }
 
@@ -37,30 +43,30 @@ function createTable(data, doc) {
 
 
     //line preset borders
-    Object.keys(data).forEach((item, index) => {
+        Object.keys(data).forEach((item, index) => {
 
-        let startY = 150 + sizes.cell.height * (index + 1)
-        //if (index>=22) startY = 20 + sizes.cell.height * (index-21)
-        const day = data[item]
+            let startY = 150 + sizes.cell.height * (index + 1)
+            //if (index>=22) startY = 20 + sizes.cell.height * (index-21)
+            const day = data[item]
 
-        doc.rect(startX, startY, sizes.cell.width, sizes.cell.height).stroke()
-        doc.rect(morningXStart, startY, sizeXdiv, sizes.cell.height).stroke()
-        doc.rect(lateXStart, startY, sizeXdiv, sizes.cell.height).stroke()
-        doc.rect(nightXStart, startY, sizeXdiv, sizes.cell.height).stroke()
-        doc.rect(morningXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
-        doc.rect(lateXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
-        doc.rect(nightXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
+            doc.rect(startX, startY, sizes.cell.width, sizes.cell.height).stroke()
+            doc.rect(morningXStart, startY, sizeXdiv, sizes.cell.height).stroke()
+            doc.rect(lateXStart, startY, sizeXdiv, sizes.cell.height).stroke()
+            doc.rect(nightXStart, startY, sizeXdiv, sizes.cell.height).stroke()
+            doc.rect(morningXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
+            doc.rect(lateXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
+            doc.rect(nightXStart, startY, sizeXdiv / 2, sizes.cell.height).stroke()
 
-        doc.text(item.slice(0, sizes.margin.base), startX + sizes.margin.base, startY + sizes.margin.base)
-        doc.text(day[0].ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
-        doc.text(day[0].value, morningXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
-        doc.text(day[1].ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
-        doc.text(day[1].value, lateXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
-        if (Object.keys(day)[2]) {
-            doc.text(day[2].ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
-            doc.text(day[2].value, nightXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
-        }
-    })
+            doc.text(item.slice(0, sizes.margin.base), startX + sizes.margin.base, startY + sizes.margin.base)
+            doc.text(day[0].ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
+            doc.text(day[0].value, morningXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
+            doc.text(day[1].ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
+            doc.text(day[1].value, lateXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
+            if (Object.keys(day)[2]) {
+                doc.text(day[2].ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
+                doc.text(day[2].value, nightXStart + sizeXdiv / 2 + sizes.margin.base, startY + sizes.margin.base)
+            }
+        })
 }
 
 
