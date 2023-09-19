@@ -1,0 +1,32 @@
+const utils = require("../../utils")
+const pdfUtils = require("../pdf_create")
+const service = require('../service/Service')
+const reqModel = require("../models/ReportRequest")
+class Controller {
+  async report(req, res) {
+    const fileName = 'report' + utils.currenteTime() + '.pdf'
+
+    res.setHeader('Content-disposition', `inline; filename="${fileName}"`)
+    res.setHeader('Content-type', 'application/pdf')
+    try {
+      const reqmodel = new reqModel(req.body.id,
+        utils.addToTimestamp(req.body.startTs),
+        utils.addToTimestamp(req.body.endTs),
+        req.body.sensor,
+        req.body.customer,
+        req.body.field,
+        req.body.crmv,
+        req.body.supervisor)
+
+      let temperature = ''
+      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, res)
+
+      await pdfUtils.create(temperature, reqmodel, res);
+
+    } catch (error) {
+      res.status(error.status).json(error.message);
+    }
+  }
+}
+module.exports = new Controller()
+
