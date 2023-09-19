@@ -9,7 +9,9 @@ module.exports = {
         margin: {
             X: 20,
             Y: 20,
-            base:5
+            base:5,
+            word: 30
+
         },
         cell: {
             height30:30,
@@ -18,9 +20,12 @@ module.exports = {
         },
         divX:{
             day:50,
-            cellSize:100
+            cellSize:100,
+            px400:400,
+            px200:200
         },
-        dixY:{
+        divY:{
+
             cellSize:130
         }
     }

@@ -2,9 +2,8 @@ const fetch = require('node-fetch');
 const Temperature = require("../models/Temperature.js")
 const { TELEMETRY, VALUE_TS } = require("../../urls")
 const { getAccessToken } = require('../middleware/auth.js');
-const validator = require("../validators/ReportResponseValidator.js")
-
-
+const validator = require("../validators/ReportResponseValidate.js")
+const {NoContentError} = require("../../res/CustomErrors")
 
 
 class Service {
@@ -30,11 +29,12 @@ class Service {
                     const temp = data[sensor].map(item => new Temperature(item.ts, item.value));
                     return temp
                 }
-
-
+                else{
+                    throw new NoContentError(result.errors)
+                }
             }
         } catch (error) {
-            console.error('Error fetching temperature data:', error)
+            throw error
         }
     }
 
