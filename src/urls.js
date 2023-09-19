@@ -1,6 +1,14 @@
-
+const BASE_PORT = '3000'
+const BASE_API = '/api'
+const BASE_PLUGIN = '/plugins'
+const BASE_TB_URL = `http://app.iotew.com.br${BASE_API}`
 module.exports = {
-    BASE_URL:'/api',
     REPORT: `/report`,
+    TELEMETRY:`${BASE_TB_URL}${BASE_PLUGIN}/telemetry/DEVICE/`,
+    LOGIN_TB: `${BASE_TB_URL}/auth/login`,
+    VALUE_TS: '/values/timeseries?',
+    BASE_API,
+    BASE_TB_URL,
+    BASE_PORT,
     NOTHING:``
 }

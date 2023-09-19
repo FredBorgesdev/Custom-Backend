@@ -11,6 +11,7 @@ module.exports = {
             Y: 20,
             base:5,
             word: 30
+
         },
         cell: {
             height30:30,
@@ -24,6 +25,7 @@ module.exports = {
             px200:200
         },
         divY:{
+
             cellSize:130
         }
     }

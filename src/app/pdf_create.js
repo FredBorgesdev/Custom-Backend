@@ -4,6 +4,7 @@ const { emptyMessages } = require("../res/strings")
 const { sizes } = require("../res/values")
 
 async function create(data, infos, res) {
+
     const doc = new pdf({ size: 'A4' })
 
     doc.pipe(res)
@@ -15,6 +16,7 @@ async function create(data, infos, res) {
     const period = (firstDate + " a " + lastDate)
 
     createHeader(doc,infos, period)
+
     createTable(finalData, doc)
 
     doc.end();
@@ -28,6 +30,7 @@ function createTable(data, doc) {
     doc.fontSize(sizes.font.font10)
 
     const morningXStart = sizes.margin.X + sizes.divX.day
+
     const lateXStart = morningXStart + sizes.divX.cellSize
     const nightXStart = lateXStart + sizes.divX.cellSize
 
@@ -38,6 +41,7 @@ function createTable(data, doc) {
         const day = data[item]
 
         doc.rect(sizes.margin.X, startY, sizes.cell.width, sizes.cell.height).stroke()
+
         doc.rect(morningXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
         doc.rect(lateXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
         doc.rect(nightXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
@@ -46,8 +50,8 @@ function createTable(data, doc) {
         doc.rect(nightXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
         doc.rect(nightXStart + sizes.divX.cellSize, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
 
-
         doc.text(item.slice(0, sizes.margin.base), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base)
+
         doc.text(day[0].ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
         doc.text(day[0].value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
         doc.text(day[1].ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
@@ -61,6 +65,7 @@ function createTable(data, doc) {
     doc.font('Times-Roman')
     doc.fontSize(sizes.font.font12)
     doc.text(emptyMessages.emptyDataInModel, sizes.margin.X)
+
 }
 
 
@@ -86,6 +91,7 @@ function tableHeader(doc) {
     doc.text('Manhã', morningXStart + sizes.margin.word, sizes.divY.cellSize + sizes.margin.base)
 
     doc.rect(morningXStart, sizes.divY.cellSize, sizes.divX.cellSize, sizes.cell.height * 2).stroke()
+
     doc.text('Hora', morningXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
     doc.rect(morningXStart, sizeYDiv, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
     doc.text('C°', morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, sizeYDiv + sizes.margin.base)
@@ -95,6 +101,7 @@ function tableHeader(doc) {
     doc.text('Tarde', lateXStart + sizes.margin.word, sizes.divY.cellSize + sizes.margin.base)
 
     doc.rect(lateXStart, sizes.divY.cellSize, sizes.divX.cellSize, sizes.cell.height * 2).stroke()
+
     doc.text('Hora', lateXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
     doc.rect(lateXStart, sizeYDiv, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
     doc.text('C°', lateXStart + sizes.divX.cellSize / 2 + sizes.margin.base, sizeYDiv + sizes.margin.base)
@@ -104,6 +111,7 @@ function tableHeader(doc) {
     doc.text('Noite', nightXStart + sizes.margin.word, sizes.divY.cellSize + sizes.margin.base)
 
     doc.rect(nightXStart, sizes.divY.cellSize, sizes.divX.cellSize, sizes.cell.height * 2).stroke()
+
     doc.text('Hora', nightXStart + sizes.margin.base, sizeYDiv + sizes.margin.base)
     doc.rect(nightXStart, sizeYDiv, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
     doc.text('C°', nightXStart + sizes.divX.cellSize / 2 + sizes.margin.base, sizeYDiv + sizes.margin.base)
@@ -144,6 +152,7 @@ function createHeader(doc, infos, period) {
     doc.text(infos.supervisor, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base*2)
     doc.text(period, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
     doc.text(infos.field, sizes.margin.X + sizes.divX.px200 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
+
 }
 module.exports = {
     create

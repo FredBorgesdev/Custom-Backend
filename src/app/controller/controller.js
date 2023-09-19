@@ -2,6 +2,7 @@ const utils = require("../../utils")
 const pdfUtils = require("../pdf_create")
 const service = require('../service/Service')
 const reqModel = require("../models/ReportRequest")
+
 class Controller {
   async report(req, res) {
     const fileName = 'report' + utils.currenteTime() + '.pdf'
@@ -25,6 +26,7 @@ class Controller {
 
     } catch (error) {
       res.status(error.status).json(error.message);
+
     }
   }
 }

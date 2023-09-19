@@ -24,6 +24,7 @@ class Service {
             if (response.ok) {
                 const data = await response.json()
                 const result = await validator(data)
+
                 if (result.valid.valueOf()) {
                     const temp = data[sensor].map(item => new Temperature(item.ts, item.value));
                     return temp
@@ -36,5 +37,6 @@ class Service {
             throw error
         }
     }
+
 }
 module.exports = new Service()

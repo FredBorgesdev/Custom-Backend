@@ -4,7 +4,8 @@ const url = require('../../urls');
 let accessToken = '' 
 let refreshToken = ''
 let logged = false
-const refreshTokenInterval = 60 * 60 * 1000 *2; // 1 hora em milissegundos
+
+const refreshTokenInterval = 60 * 60 * 1000; // 1 hora em milissegundos
 
 async function loginTB(user, pwd) {
     try {
