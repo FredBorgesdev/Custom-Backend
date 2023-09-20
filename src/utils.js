@@ -1,53 +1,93 @@
-const  express = require('express');
+function currenteTime() {
+  var now = new Date();
 
-function timeStamp() {
-    // Create a date object with the current time
-      var now = new Date();
-    
-    // Create an array with the current month, day and time
-      var date = [ now.getDate(),now.getMonth() + 1, now.getFullYear() ];
-    
-    // Create an array with the current hour, minute and second
-      var time = [ now.getHours(), now.getMinutes(), now.getSeconds() ];
-    
-    // Determine AM or PM suffix based on the hour
-      var suffix = ( time[0] < 12 ) ? "AM" : "PM";
-    
-    // Convert hour from military time
-      time[0] = ( time[0] < 12 ) ? time[0] : time[0] - 12;
-    
-    // If hour is 0, set it to 12
-      time[0] = time[0] || 12;
-    
-    // If seconds and minutes are less than 10, add a zero
-      for ( var i = 1; i < 3; i++ ) {
-        if ( time[i] < 10 ) {
-          time[i] = "0" + time[i];
+  var date = [now.getDate(), now.getMonth() + 1, now.getFullYear()];
+
+  var time = [now.getHours(), now.getMinutes(), now.getSeconds()];
+
+  var suffix = time[0] < 12 ? "AM" : "PM";
+
+  time[0] = time[0] < 12 ? time[0] : time[0] - 12;
+
+  time[0] = time[0] || 12;
+
+  for (var i = 1; i < 3; i++) {
+    if (time[i] < 10) {
+      time[i] = "0" + time[i];
+    }
+  }
+
+  const stamp = date.join("_") + time.join("-");
+  return stamp;
+}
+
+function addToTimestamp(date) {
+  const desiredTime = "06:00:00";
+  const dateWithTime = new Date(`${date} ${desiredTime}`);
+  return dateWithTime.getTime();
+}
+
+function timeStampConverter(ts) {
+  var date = new Date(ts);
+  var time = [date.getHours(), date.getMinutes(), date.getSeconds()];
+  const current = [date.getDate(), date.getMonth() + 1, date.getFullYear()];
+
+  for (var i = 0; i < 3; i++) {
+    if (current[i] < 10) {
+      current[i] = "0" + current[i];
+    }
+    if (time[i] < 10) {
+      time[i] = "0" + time[i];
+    }
+  }
+  return current.join("/") + " " + time.join(":");
+}
+
+function addCelsius(value) {
+  if (value !== "not_found") return value + "C°"
+  else return ""
+}
+function temperatureDate(data) {
+  const temperatureByDay = {};
+  Object.values(data).forEach((temp) => {
+    const day = temp.ts.slice(0, 10);
+    if (!temperatureByDay[day]) temperatureByDay[day] = [];
+    temperatureByDay[day].push({ ts: temp.ts, value: temp.value });
+  });
+
+  const hourBase = [6, 14, 22];
+  const filteredList = {};
+
+  Object.keys(temperatureByDay).forEach((day) => {
+    filteredList[day] = [];
+
+    hourBase.forEach((current) => {
+      let firstFound = false;
+
+      temperatureByDay[day].forEach((it) => {
+        const currentDate = new Date(it.ts);
+        const hour = currentDate.getHours();
+
+        if (hour === current && !firstFound) {
+          filteredList[day].push(it);
+          firstFound = true;
         }
-      }
-    
-    // Return the formatted string
-    const stamp = date.join("_")+ time.join("_");
-      return stamp
-    }
-
-    async function createPdf(doc,req,res) {
-      const{title , content} = req.body
-      let pdfContent = ``
-    
-      doc.pipe(res)
-      doc.addPage(3)
-      doc.fontSize(38).text("title", { align: 'center'})
-      doc.moveDown();
-      doc.fontSize(22).text("content", { align: 'left' })
-      doc.end()
-      doc.on('data', (chunk) => {
-        pdfContent += chunk;
       });
-      return  Buffer.from(pdfContent).toString('base64')
-    }
-    
-    module.exports = {
-       timeStamp,
-       createPdf
+
+      if (!firstFound) {
+        if (current < 10)
+          current = '06'
+        filteredList[day].push({ ts: `${day} ${current}:00`, value: "SM*" });
       }
+    });
+  });
+  return filteredList;
+}
+
+module.exports = {
+  currenteTime,
+  timeStampConverter,
+  temperatureDate,
+  addToTimestamp,
+  addCelsius,
+};

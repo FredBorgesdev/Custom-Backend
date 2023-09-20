@@ -14,9 +14,9 @@ async function loginTB(user, pwd) {
         });
         if (response.ok) {
             const data = await response.json();
-            console.log(data)
             session.accessToken = data.token;
             session.refreshToken = data.refreshToken
+
         } else {
             console.error('Erro no login: ', response.status, response.statusText);
         }
