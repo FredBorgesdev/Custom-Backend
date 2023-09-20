@@ -3,7 +3,7 @@ const Temperature = require("../models/Temperature.js")
 const { TELEMETRY, VALUE_TS } = require("../../urls")
 const { getAccessToken } = require('../middleware/auth.js');
 const validator = require("../validators/ReportResponseValidate.js")
-const {NoContentError} = require("../../res/CustomErrors")
+const {NoContentError} = require("../middleware/CustomErrors.js")
 
 
 class Service {
