@@ -30,7 +30,7 @@ function addToTimestamp(date) {
 function timeStampConverter(ts) {
   var date = new Date(ts);
   var time = [date.getHours(), date.getMinutes(), date.getSeconds()];
-  const current = [date.getDate(), date.getMonth() + 1, date.getFullYear()];
+  const current = [date.getFullYear(), date.getMonth() + 1, date.getDate()];
 
   for (var i = 0; i < 3; i++) {
     if (current[i] < 10) {
@@ -42,47 +42,51 @@ function timeStampConverter(ts) {
   }
   return current.join("/") + " " + time.join(":");
 }
-
+function addZero(day) {
+  return day < 10 ? "0" + day : day
+}
 function addCelsius(value) {
   if (value !== "not_found") return value + "C°"
   else return ""
 }
-function temperatureDate(data) {
-  const temperatureByDay = {};
-  Object.values(data).forEach((temp) => {
-    const day = temp.ts.slice(0, 10);
-    if (!temperatureByDay[day]) temperatureByDay[day] = [];
-    temperatureByDay[day].push({ ts: temp.ts, value: temp.value });
-  });
+async function temperatureDate(data) {
+  const morningHours = [6, 7, 8, 9, 10, 11];
+  const afternoonHours = [12, 13, 14, 15, 16, 17];
+  const eveningHours = [18, 19, 20, 21, 22, 23];
 
-  const hourBase = [6, 14, 22];
   const filteredList = {};
 
-  Object.keys(temperatureByDay).forEach((day) => {
-    filteredList[day] = [];
+  Object.values(data).forEach((temp) => {
+    const currentDate = new Date(temp.ts)
+    const day = temp.ts.slice(0, 10);
+    const hour = currentDate.getHours()
 
-    hourBase.forEach((current) => {
-      let firstFound = false;
+    if (!filteredList[day]) {
+      filteredList[day] = {
+        morning: null,
+        afternoon: null,
+        evening: null,
+      };
+    }
 
-      temperatureByDay[day].forEach((it) => {
-        const currentDate = new Date(it.ts);
-        const hour = currentDate.getHours();
+    if (morningHours.includes(hour) && filteredList[day].morning === null) {
+      filteredList[day].morning = { ts: temp.ts, value: temp.value };
+    }
 
-        if (hour === current && !firstFound) {
-          filteredList[day].push(it);
-          firstFound = true;
-        }
-      });
+    if (afternoonHours.includes(hour) && filteredList[day].afternoon === null) {
+      filteredList[day].afternoon = { ts: temp.ts, value: temp.value };
+    }
 
-      if (!firstFound) {
-        if (current < 10)
-          current = '06'
-        filteredList[day].push({ ts: `${day} ${current}:00`, value: "SM*" });
-      }
-    });
+    if (eveningHours.includes(hour) && filteredList[day].evening === null) {
+      filteredList[day].evening = { ts: temp.ts, value: temp.value };
+    }
   });
+
   return filteredList;
 }
+
+
+
 
 module.exports = {
   currenteTime,

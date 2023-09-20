@@ -9,7 +9,7 @@ async function create(data, infos, res) {
 
     doc.pipe(res)
 
-    const finalData = temperatureDate(data)
+    const finalData = await temperatureDate(data)
     const keys = Object.keys(finalData)
     let firstDate = keys[0].slice(0, 10)
     let lastDate = keys[keys.length - 1].slice(0, 10)
@@ -25,48 +25,52 @@ async function create(data, infos, res) {
     return doc
 }
 
+
 function createTable(data, doc) {
-    tableHeader(doc)
-    doc.fontSize(sizes.font.font10)
-
-    const morningXStart = sizes.margin.X + sizes.divX.day
-
-    const lateXStart = morningXStart + sizes.divX.cellSize
-    const nightXStart = lateXStart + sizes.divX.cellSize
-
-
+    tableHeader(doc);
+    doc.fontSize(sizes.font.font10);
+  
+    const morningXStart = sizes.margin.X + sizes.divX.day;
+    const lateXStart = morningXStart + sizes.divX.cellSize;
+    const nightXStart = lateXStart + sizes.divX.cellSize;
+  
     Object.keys(data).forEach((item, index) => {
-
-        let startY = 150 + sizes.cell.height * (index + 1)
-        const day = data[item]
-
-        doc.rect(sizes.margin.X, startY, sizes.cell.width, sizes.cell.height).stroke()
-
-        doc.rect(morningXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
-        doc.rect(lateXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
-        doc.rect(nightXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
-        doc.rect(morningXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
-        doc.rect(lateXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
-        doc.rect(nightXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
-        doc.rect(nightXStart + sizes.divX.cellSize, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
-
-        doc.text(item.slice(0, sizes.margin.base), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base)
-
-        doc.text(day[0].ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
-        doc.text(day[0].value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
-        doc.text(day[1].ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
-        doc.text(day[1].value, lateXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
-        if (Object.keys(day)[2]) {
-            doc.text(day[2].ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
-            doc.text(day[2].value, nightXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
-        }
-    })
-    doc.moveDown()
-    doc.font('Times-Roman')
-    doc.fontSize(sizes.font.font12)
-    doc.text(emptyMessages.emptyDataInModel, sizes.margin.X)
-
-}
+      let startY = 150 + sizes.cell.height * (index + 1);
+      const day = data[item];
+  
+      doc.rect(sizes.margin.X, startY, sizes.cell.width, sizes.cell.height).stroke();
+      doc.rect(morningXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke();
+      doc.rect(lateXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke();
+      doc.rect(nightXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke();
+      doc.rect(morningXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
+      doc.rect(lateXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
+      doc.rect(nightXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
+      doc.rect(nightXStart + sizes.divX.cellSize, startY, sizes.divX.cellSize, sizes.cell.height).stroke();
+  
+      doc.text(item.slice(8,11), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base);
+  
+      if (day.morning) {
+        doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base);
+        doc.text(day.morning.value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base);
+      }
+  
+      if (day.afternoon) {
+        doc.text(day.afternoon.ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base);
+        doc.text(day.afternoon.value, lateXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base);
+      }
+  
+      if (day.evening) {
+        doc.text(day.evening.ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base);
+        doc.text(day.evening.value, nightXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base);
+      }
+    });
+  
+    doc.moveDown();
+    doc.font('Times-Roman');
+    doc.fontSize(sizes.font.font12);
+    doc.text(emptyMessages.emptyDataInModel, sizes.margin.X);
+  }
+  
 
 
 function tableHeader(doc) {
