@@ -7,7 +7,7 @@ class Controller {
   async report(req, res) {
     const fileName = 'report' + utils.currenteTime() + '.pdf'
 
-    res.setHeader('Content-disposition', `inline; filename="${fileName}"`)
+    res.setHeader('Content-disposition', `inline filename="${fileName}"`)
     res.setHeader('Content-type', 'application/pdf')
     try {
       const reqmodel = new reqModel(req.body.id,
@@ -22,10 +22,10 @@ class Controller {
       let temperature = ''
       temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, res)
 
-      await pdfUtils.create(temperature, reqmodel, res);
+      await pdfUtils.create(temperature, reqmodel, res)
 
     } catch (error) {
-      res.status(error.status).json(error.message);
+      res.status(error.status).json(error.message)
 
     }
   }
