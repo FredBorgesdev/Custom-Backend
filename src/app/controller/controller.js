@@ -11,8 +11,8 @@ class Controller {
     res.setHeader('Content-type', 'application/pdf')
     try {
       const reqmodel = new reqModel(req.body.id,
-        utils.addToTimestamp(req.body.startTs),
-        utils.addToTimestamp(req.body.endTs),
+        utils.addToTimestamp(req.body.startTs,"06:00:00"),
+        utils.addToTimestamp(req.body.endTs,"23:59:59"),
         req.body.sensor,
         req.body.customer,
         req.body.field,

@@ -21,8 +21,7 @@ function currenteTime() {
   return stamp;
 }
 
-function addToTimestamp(date) {
-  const desiredTime = "06:00:00";
+function addToTimestamp(date, desiredTime) {
   const dateWithTime = new Date(`${date} ${desiredTime}`);
   return dateWithTime.getTime();
 }
@@ -42,14 +41,13 @@ function timeStampConverter(ts) {
   }
   return current.join("/") + " " + time.join(":");
 }
-function addZero(day) {
-  return day < 10 ? "0" + day : day
-}
+
 function addCelsius(value) {
   if (value !== "not_found") return value + "C°"
   else return ""
 }
-async function temperatureDate(data) {
+
+function temperatureDate(data) {
   const morningHours = [6, 7, 8, 9, 10, 11];
   const afternoonHours = [12, 13, 14, 15, 16, 17];
   const eveningHours = [18, 19, 20, 21, 22, 23];
@@ -58,27 +56,30 @@ async function temperatureDate(data) {
 
   Object.values(data).forEach((temp) => {
     const currentDate = new Date(temp.ts)
-    const day = temp.ts.slice(0, 10);
+    const day = currentDate.getDate().toString().padStart(2, '0')
+    const month = (currentDate.getMonth() + 1).toString().padStart(2, '0')
+    const year = currentDate.getFullYear()
     const hour = currentDate.getHours()
 
-    if (!filteredList[day]) {
-      filteredList[day] = {
-        morning: null,
-        afternoon: null,
-        evening: null,
+    const key = `${day}/${month}/${year}`
+    if (!filteredList[key]) {
+      filteredList[key] = {
+        morning: { ts: "", value: "SM*" },
+        afternoon: { ts: "", value: "SM*" },
+        evening: { ts: "", value: "SM*" },
       };
     }
 
-    if (morningHours.includes(hour) && filteredList[day].morning === null) {
-      filteredList[day].morning = { ts: temp.ts, value: temp.value };
+    if (morningHours.includes(hour) && filteredList[key].morning.ts === "") {
+      filteredList[key].morning = { ts: temp.ts, value: temp.value };
     }
 
-    if (afternoonHours.includes(hour) && filteredList[day].afternoon === null) {
-      filteredList[day].afternoon = { ts: temp.ts, value: temp.value };
+    if (afternoonHours.includes(hour) && filteredList[key].afternoon.ts === "") {
+      filteredList[key].afternoon = { ts: temp.ts, value: temp.value };
     }
 
-    if (eveningHours.includes(hour) && filteredList[day].evening === null) {
-      filteredList[day].evening = { ts: temp.ts, value: temp.value };
+    if (eveningHours.includes(hour) && filteredList[key].evening.ts === "") {
+      filteredList[key].evening = { ts: temp.ts, value: temp.value };
     }
   });
 
@@ -94,4 +95,4 @@ module.exports = {
   temperatureDate,
   addToTimestamp,
   addCelsius,
-};
+}
