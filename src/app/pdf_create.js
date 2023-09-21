@@ -19,7 +19,7 @@ async function create(data, infos, res) {
 
   createTable(finalData, doc)
 
-  doc.end();
+  doc.end()
 
   res.status(200)
   return doc
@@ -27,43 +27,45 @@ async function create(data, infos, res) {
 
 
 function createTable(data, doc) {
-  tableHeader(doc);
-  doc.fontSize(sizes.font.font10);
+  tableHeader(doc)
+  doc.fontSize(sizes.font.font10)
   let foundSM = false
 
-  const morningXStart = sizes.margin.X + sizes.divX.day;
-  const lateXStart = morningXStart + sizes.divX.cellSize;
-  const nightXStart = lateXStart + sizes.divX.cellSize;
+  const morningXStart = sizes.margin.X + sizes.divX.day
+  const lateXStart = morningXStart + sizes.divX.cellSize
+  const nightXStart = lateXStart + sizes.divX.cellSize
 
 
+  let endTableY = 0
   Object.keys(data).forEach((item, index) => {
-    let startY = 150 + sizes.cell.height * (index + 1);
-    const day = data[item];
+    let startY = 150 + sizes.cell.height * (index + 1)
+    endTableY = startY
+    const day = data[item]
 
-    doc.rect(sizes.margin.X, startY, sizes.cell.width, sizes.cell.height).stroke();
-    doc.rect(morningXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke();
-    doc.rect(lateXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke();
-    doc.rect(nightXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke();
-    doc.rect(morningXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
-    doc.rect(lateXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
-    doc.rect(nightXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
-    doc.rect(nightXStart + sizes.divX.cellSize, startY, sizes.divX.cellSize, sizes.cell.height).stroke();
+    doc.rect(sizes.margin.X, startY, sizes.cell.width, sizes.cell.height).stroke()
+    doc.rect(morningXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
+    doc.rect(lateXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
+    doc.rect(nightXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
+    doc.rect(morningXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+    doc.rect(lateXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+    doc.rect(nightXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+    doc.rect(nightXStart + sizes.divX.cellSize, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
 
-    doc.text(item.slice(0, 5), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base);
+    doc.text(item.slice(0, 5), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base)
 
     if (day.morning) {
-      doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base);
-      doc.text(day.morning.value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base);
+      doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
+      doc.text(day.morning.value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
 
     if (day.afternoon) {
-      doc.text(day.afternoon.ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base);
-      doc.text(day.afternoon.value, lateXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base);
+      doc.text(day.afternoon.ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
+      doc.text(day.afternoon.value, lateXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
 
     if (day.evening) {
-      doc.text(day.evening.ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base);
-      doc.text(day.evening.value, nightXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base);
+      doc.text(day.evening.ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
+      doc.text(day.evening.value, nightXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
     if (day.morning && day.morning.value.startsWith("SM")) {
       foundSM = true
@@ -76,9 +78,10 @@ function createTable(data, doc) {
     if (day.evening && day.evening.value.startsWith("SM")) {
       foundSM = true
     }
-  });
+  })
 
   if (foundSM) {
+    doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY+sizes.margin.word)
     doc.moveDown()
     doc.font('Times-Roman')
     doc.fontSize(sizes.font.font12)
