@@ -15,9 +15,13 @@ function currenteTime() {
     if (time[i] < 10) {
       time[i] = "0" + time[i]
     }
+  } for (var i = 1; i < 3; i++) {
+    if (date[i] < 10) {
+      date[i] = "0" + date[i]
+    }
   }
 
-  const stamp = date.join("_") + time.join("-")
+  const stamp = date.join("/") + "_" + time.join("-")
   return stamp
 }
 
@@ -31,7 +35,7 @@ function timeStampConverter(ts) {
   var time = [date.getHours(), date.getMinutes(), date.getSeconds()]
   const current = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
 
-  for (var i = 0 ;i < 3 ;i++) {
+  for (var i = 0; i < 3; i++) {
     if (current[i] < 10) {
       current[i] = "0" + current[i]
     }
@@ -53,8 +57,9 @@ function temperatureDate(data) {
   const eveningHours = [18, 19, 20, 21, 22, 23]
 
   const filteredList = {}
+  const lastIndex = Object.keys(data).length - 1
 
-  Object.values(data).forEach((temp) => {
+  Object.values(data).forEach((temp, index) => {
     const currentDate = new Date(temp.ts)
     const day = currentDate.getDate().toString().padStart(2, '0')
     const month = (currentDate.getMonth() + 1).toString().padStart(2, '0')
@@ -80,6 +85,15 @@ function temperatureDate(data) {
 
     if (eveningHours.includes(hour) && filteredList[key].evening.ts === "") {
       filteredList[key].evening = { ts: temp.ts, value: temp.value }
+    }
+
+    if (index === lastIndex) {
+      if (morningHours.includes(currenteTime().slice(11, 20)) && filteredList[key].morning.ts === "")
+        filteredList[key].morning.value = "**"
+      if (!afternoonHours.includes(currenteTime().slice(11, 20))&& filteredList[key].afternoon.ts === "")
+        filteredList[key].afternoon.value = "**"
+      if (!eveningHours.includes(currenteTime().slice(11, 20))&& filteredList[key].evening.ts === "")
+        filteredList[key].evening.value = "**"
     }
   })
 

@@ -1,6 +1,6 @@
 
 class ReportRequest {
-    constructor(id, startTs, endTs, sensor, customer, field, crmv, supervisor) {
+    constructor(id, startTs, endTs, sensor, customer, field, crmv, supervisor,token) {
         this.id = id
         this.startTs = startTs
         this.endTs = endTs
@@ -9,6 +9,7 @@ class ReportRequest {
         this.field = field
         this.crmv = crmv
         this.supervisor = supervisor
+        this.token = token
     }
 }
 module.exports = ReportRequest
