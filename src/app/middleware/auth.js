@@ -44,7 +44,6 @@ async function doRefreshToken() {
         if (response.ok) {
             const data = await response.json()
             session.accessToken = data.accessToken
-            console.log(data)
         } else {
             console.error('Erro ao obter novo token de acesso: ', response.status, response.statusText)
         }
@@ -58,7 +57,6 @@ function setupTokenMiddleware() {
         if (!session.logged) {
             await doLoginTB(user, pwd)
             session.logged = true
-            console.log("aqui")
         }
         if (!session.accessToken) {
             await doRefreshToken()
@@ -68,7 +66,6 @@ function setupTokenMiddleware() {
 
 
         if (verifyAccessToken(session.accessToken, PRIVATE_KEY)){
-            console.log("Aqui")
         }
         next()
     }
