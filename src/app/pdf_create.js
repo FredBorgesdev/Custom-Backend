@@ -84,9 +84,10 @@ function createTable(data, doc) {
 
   if (foundSM) {
     doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY + sizes.margin.word)
-    doc.moveDown()
+    
   }
   if (todayEmpty) {
+    doc.moveDown()
     doc.text(emptyMessages.currentRequired, sizes.margin.X)
   }
   if (foundSM || todayEmpty) {
