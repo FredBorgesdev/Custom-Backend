@@ -1,8 +1,7 @@
 const pdf = require('pdfkit')
-const { temperatureDate } = require('../utils')
+const { temperatureDate, currenteTime } = require('../utils')
 const { emptyMessages } = require("../res/strings")
 const { sizes } = require("../res/values")
-
 async function create(data, infos, res) {
 
   const doc = new pdf({ size: 'A4' })
@@ -17,7 +16,7 @@ async function create(data, infos, res) {
 
   createHeader(doc, infos, period)
 
-  createTable(finalData, doc)
+  createTable(finalData, doc, false)
 
   doc.end()
 
@@ -30,13 +29,13 @@ function createTable(data, doc) {
   tableHeader(doc)
   doc.fontSize(sizes.font.font10)
   let foundSM = false
+  let todayEmpty = false
 
   const morningXStart = sizes.margin.X + sizes.divX.day
   const lateXStart = morningXStart + sizes.divX.cellSize
   const nightXStart = lateXStart + sizes.divX.cellSize
-
-
   let endTableY = 0
+
   Object.keys(data).forEach((item, index) => {
     let startY = 150 + sizes.cell.height * (index + 1)
     endTableY = startY
@@ -52,7 +51,6 @@ function createTable(data, doc) {
     doc.rect(nightXStart + sizes.divX.cellSize, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
 
     doc.text(item.slice(0, 5), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base)
-
     if (day.morning) {
       doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
       doc.text(day.morning.value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
@@ -78,13 +76,23 @@ function createTable(data, doc) {
     if (day.evening && day.evening.value.startsWith("SM")) {
       foundSM = true
     }
+    if (index === Object.keys(data).length - 1 && (day.morning.value.endsWith("**") || day.afternoon.value.endsWith("**") || day.evening.value.endsWith("**"))) {
+      todayEmpty = true;
+    }
+
   })
 
   if (foundSM) {
-    doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY+sizes.margin.word)
+    doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY + sizes.margin.word)
+    doc.moveDown()
+  }
+  if (todayEmpty) {
+    doc.text(emptyMessages.currentRequired, sizes.margin.X)
+  }
+  if (foundSM || todayEmpty) {
     doc.moveDown()
     doc.font('Times-Roman')
-    doc.fontSize(sizes.font.font12)
+    doc.fontSize(sizes.font.font11)
     doc.text(emptyMessages.emptyDataInModel, sizes.margin.X)
   }
 }

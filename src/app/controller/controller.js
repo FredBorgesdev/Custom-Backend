@@ -17,10 +17,11 @@ class Controller {
         req.body.customer,
         req.body.field,
         req.body.crmv,
-        req.body.supervisor)
+        req.body.supervisor,
+        req.body.token)
 
       let temperature = ''
-      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, res)
+      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor,reqmodel.token, res)
 
       await pdfUtils.create(temperature, reqmodel, res)
 

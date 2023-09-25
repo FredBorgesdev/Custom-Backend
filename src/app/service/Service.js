@@ -7,8 +7,7 @@ const {NoContentError} = require("../middleware/CustomErrors.js")
 
 
 class Service {
-    async fetchTemperature(id, startTs, endTs, sensor) {
-        const accessToken = getAccessToken()
+    async fetchTemperature(id, startTs, endTs, sensor,token) {
         try {
             const query = new URLSearchParams({
                 'keys': sensor,
@@ -18,7 +17,7 @@ class Service {
             const response = await fetch(TELEMETRY + id + VALUE_TS + query + "&limit=9000&orderBy=ASC", {
                 method: 'GET',
                 headers: {
-                    'Authorization': `Bearer ${accessToken}`
+                    'X-Authorization': `Bearer ${token}`
                 },
             })
             if (response.ok) {
