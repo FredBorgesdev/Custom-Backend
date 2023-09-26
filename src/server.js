@@ -13,5 +13,5 @@ const credentials = {
 };
 const httpsServer = https.createServer(credentials, app)
 httpsServer.listen(BASE_PORT, () => {
-    console.log('Server on port:' + port)
+    console.log('Server on port:' + BASE_PORT)
 }) 
