@@ -74,7 +74,7 @@ function setupTokenMiddleware() {
 function getAccessToken() {
     return session.accessToken
 }
-setInterval(doRefreshToken, refreshTokenInterval)
+//setInterval(doRefreshToken, refreshTokenInterval)
 
 module.exports = {
     setupTokenMiddleware,
