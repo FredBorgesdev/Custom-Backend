@@ -21,7 +21,7 @@ class App {
   }
 
   routes() {
-    this.server.set('base', BASE_API)
+    this.server.set('base_url', BASE_API)
     this.server.use(BASE_API, routes);
   }
 }
