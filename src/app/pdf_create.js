@@ -15,6 +15,8 @@ async function create(data, infos, res) {
     timeStampConverter(infos.endTs).slice(0, 10))
   const period = (firstDate + " a " + lastDate)
 
+  doc.font('Times-Roman')
+
   createHeader(doc, infos, period)
 
   createTable(finalData, doc, false)
@@ -87,22 +89,22 @@ function createTable(data, doc) {
     doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY + sizes.margin.word)
 
   }
+  if (foundSM || todayEmpty) {
+    doc.moveDown()
+    doc.fontSize(sizes.font.font11)
+    doc.text(emptyMessages.emptyDataInModel, sizes.margin.X)
+  }
+
   if (todayEmpty) {
     doc.moveDown()
     doc.text(emptyMessages.currentRequired, sizes.margin.X)
   }
-  if (foundSM || todayEmpty) {
-    doc.moveDown()
-    doc.font('Times-Roman')
-    doc.fontSize(sizes.font.font11)
-    doc.text(emptyMessages.emptyDataInModel, sizes.margin.X)
-  }
+
 }
 
 
 
 function tableHeader(doc) {
-  doc.font('Times-Bold')
   doc.fontSize(sizes.font.font12)
 
   const morningXStart = sizes.margin.X + sizes.divX.day
@@ -161,14 +163,14 @@ function createHeader(doc, infos, period) {
   doc.fontSize(sizes.font.font9)
 
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30).stroke()
-  doc.rect(sizes.margin.X + sizes.divX.px400, sizes.margin.Y, sizes.cell.width - sizes.divX.px400, sizes.cell.height30).stroke()
+  doc.rect(sizes.margin.X + sizes.divX.px400, (sizes.margin.Y+sizes.margin.base)*2, sizes.cell.width - sizes.divX.px400, sizes.cell.height30).stroke()
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30 * 2).stroke()
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30 * 3).stroke()
   doc.rect(sizes.margin.X + sizes.divX.px200, sizes.margin.Y * 4, sizes.cell.width - sizes.divX.px200, sizes.cell.height30).stroke()
 
   doc.text('Nome do Estabelecimento', sizes.margin.X + sizes.margin.base, sizes.margin.Y + sizes.margin.base)
 
-  doc.text('CRMV', sizes.margin.X + sizes.divX.px400 + sizes.margin.base, sizes.margin.Y + sizes.margin.base)
+  doc.text('CRMV', sizes.margin.X + sizes.divX.px400 + sizes.margin.base, sizes.margin.Y * 3 - sizes.margin.base)
 
   doc.text('Responsável Técnico', sizes.margin.X + sizes.margin.base, sizes.margin.Y * 3 - sizes.margin.base)
 
@@ -180,7 +182,7 @@ function createHeader(doc, infos, period) {
 
 
   doc.text(infos.customer, sizes.margin.X + sizes.margin.base, sizes.margin.Y + sizes.margin.Y)
-  doc.text(infos.crmv, sizes.margin.X + sizes.divX.px400 + sizes.margin.base, sizes.margin.Y + sizes.margin.Y)
+  doc.text(infos.crmv, sizes.margin.X + sizes.divX.px400 + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base*2)
   doc.text(infos.supervisor, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base * 2)
   doc.text(period, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
   doc.text(infos.field, sizes.margin.X + sizes.divX.px200 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
