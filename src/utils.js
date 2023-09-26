@@ -21,7 +21,7 @@ function currenteTime() {
     }
   }
 
-  const stamp = date.join("/") + "_" + time.join("-")
+  const stamp = date.join("/") + "_" + time.join(":")
   return stamp
 }
 
@@ -45,21 +45,66 @@ function timeStampConverter(ts) {
   }
   return current.join("/") + " " + time.join(":")
 }
+function timeStampConverterInverso(ts) {
+  var date = new Date(ts)
+  var time = [date.getHours(), date.getMinutes(), date.getSeconds()]
+  const current = [ date.getDate(), date.getMonth() + 1,date.getFullYear()]
 
-function addCelsius(value) {
-  if (value !== "not_found") return value + "C°"
-  else return ""
+  for (var i = 0; i < 3; i++) {
+    if (current[i] < 10) {
+      current[i] = "0" + current[i]
+    }
+    if (time[i] < 10) {
+      time[i] = "0" + time[i]
+    }
+  }
+  return current.join("/") + " " + time.join(":")
 }
 
-function temperatureDate(data) {
+function addCelsius(value) {
+  if (value !== "not_found" && value !== "nan") return value + "C°"
+  else return "*"
+}
+
+function setBetween(start, end) {
+  const startDate = new Date(start)
+  const endDate = new Date(end)
+
+  const datesArray = []
+  let current = startDate
+  do {
+    const day = String(current.getDate()).padStart(2, '0');
+    const month = String(current.getMonth() + 1).padStart(2, '0')
+    const year = current.getFullYear()
+    const formattedDate = `${day}/${month}/${year}`
+    datesArray.push(formattedDate)
+
+    current.setDate(current.getDate() + 1)
+  } while (current <= endDate)
+
+  return datesArray
+}
+
+function temperatureDate(data, start, end) {
   const morningHours = [6, 7, 8, 9, 10, 11]
   const afternoonHours = [12, 13, 14, 15, 16, 17]
   const eveningHours = [18, 19, 20, 21, 22, 23]
 
   const filteredList = {}
-  const lastIndex = Object.keys(data).length - 1
+  const dateRange = setBetween(start, end);
+  const lastIndex = dateRange.length - 1
+  const currentHour = new Date().getHours
 
-  Object.values(data).forEach((temp, index) => {
+  let lastKey = ''
+  dateRange.forEach((date) => {
+    filteredList[date] = {
+      morning: { ts: "", value: "SM*" },
+      afternoon: { ts: "", value: "SM*" },
+      evening: { ts: "", value: "SM*" },
+    }
+  })
+
+  Object.values(data).forEach((temp) => {
     const currentDate = new Date(temp.ts)
     const day = currentDate.getDate().toString().padStart(2, '0')
     const month = (currentDate.getMonth() + 1).toString().padStart(2, '0')
@@ -67,13 +112,7 @@ function temperatureDate(data) {
     const hour = currentDate.getHours()
 
     const key = `${day}/${month}/${year}`
-    if (!filteredList[key]) {
-      filteredList[key] = {
-        morning: { ts: "", value: "SM*" },
-        afternoon: { ts: "", value: "SM*" },
-        evening: { ts: "", value: "SM*" },
-      }
-    }
+    lastKey = key
 
     if (morningHours.includes(hour) && filteredList[key].morning.ts === "") {
       filteredList[key].morning = { ts: temp.ts, value: temp.value }
@@ -86,17 +125,16 @@ function temperatureDate(data) {
     if (eveningHours.includes(hour) && filteredList[key].evening.ts === "") {
       filteredList[key].evening = { ts: temp.ts, value: temp.value }
     }
-
-    if (index === lastIndex) {
-      if (morningHours.includes(currenteTime().slice(11, 20)) && filteredList[key].morning.ts === "")
-        filteredList[key].morning.value = "**"
-      if (!afternoonHours.includes(currenteTime().slice(11, 20))&& filteredList[key].afternoon.ts === "")
-        filteredList[key].afternoon.value = "**"
-      if (!eveningHours.includes(currenteTime().slice(11, 20))&& filteredList[key].evening.ts === "")
-        filteredList[key].evening.value = "**"
-    }
   })
-
+  if (dateRange[lastIndex] === (currenteTime().slice(0, 10))) {
+    if (!morningHours.includes(currentHour) && filteredList[lastKey].morning.ts === "")
+      filteredList[lastKey].morning.value = "**"
+    if (!afternoonHours.includes(currentHour) && filteredList[lastKey].afternoon.ts === "")
+      filteredList[lastKey].afternoon.value = "**"
+    if (!eveningHours.includes(currentHour) && filteredList[lastKey].evening.ts === "") {
+      filteredList[lastKey].evening.value = "**"
+    }
+  }
   return filteredList
 }
 
@@ -106,6 +144,7 @@ function temperatureDate(data) {
 module.exports = {
   currenteTime,
   timeStampConverter,
+  timeStampConverterInverso,
   temperatureDate,
   addToTimestamp,
   addCelsius,

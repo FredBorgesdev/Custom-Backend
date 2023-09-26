@@ -3,11 +3,11 @@ const Temperature = require("../models/Temperature.js")
 const { TELEMETRY, VALUE_TS } = require("../../urls")
 const { getAccessToken } = require('../middleware/auth.js');
 const validator = require("../validators/ReportResponseValidate.js")
-const {NoContentError} = require("../middleware/CustomErrors.js")
+const { NoContentError, InternalServerError } = require("../middleware/CustomErrors.js")
 
 
 class Service {
-    async fetchTemperature(id, startTs, endTs, sensor,token) {
+    async fetchTemperature(id, startTs, endTs, sensor, token) {
         try {
             const query = new URLSearchParams({
                 'keys': sensor,
@@ -28,9 +28,11 @@ class Service {
                     const temp = data[sensor].map(item => new Temperature(item.ts, item.value));
                     return temp
                 }
-                else{
+                else {
                     throw new NoContentError(result.errors)
                 }
+            } else {
+                throw new InternalServerError()
             }
         } catch (error) {
             throw error

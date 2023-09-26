@@ -1,17 +1,18 @@
 const pdf = require('pdfkit')
-const { temperatureDate, currenteTime } = require('../utils')
+const { temperatureDate, timeStampConverter, timeStampConverterInverso } = require('../utils')
 const { emptyMessages } = require("../res/strings")
 const { sizes } = require("../res/values")
+
 async function create(data, infos, res) {
 
   const doc = new pdf({ size: 'A4' })
 
   doc.pipe(res)
+  let firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
+  let lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
 
-  const finalData = temperatureDate(data)
-  const keys = Object.keys(finalData)
-  let firstDate = keys[0]
-  let lastDate = keys[keys.length - 1]
+  const finalData = temperatureDate(data, timeStampConverter(infos.startTs).slice(0, 10),
+    timeStampConverter(infos.endTs).slice(0, 10))
   const period = (firstDate + " a " + lastDate)
 
   createHeader(doc, infos, period)
@@ -84,7 +85,7 @@ function createTable(data, doc) {
 
   if (foundSM) {
     doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY + sizes.margin.word)
-    
+
   }
   if (todayEmpty) {
     doc.moveDown()
