@@ -1,7 +1,7 @@
 const routes = require('./routes');
 const express = require('express');
 const cors = require('cors')
-const {BASE_API} = require('./urls')
+const { BASE_API } = require('./urls')
 const { setupTokenMiddleware } = require('./app/middleware/auth'); // Importa as funções do arquivo auth.js
 
 class App {

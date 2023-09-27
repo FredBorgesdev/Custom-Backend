@@ -1,7 +1,7 @@
 const BASE_PORT = '3000'
-const BASE_API = 'https://srv.iotew.com.br'
+const BASE_API = 'srv.iotew.com.br/api'
 const BASE_PLUGIN = '/plugins'
-const BASE_TB_URL = `http://app.iotew.com.br${BASE_API}`
+const BASE_TB_URL = `http://app.iotew.com.br/api`
 module.exports = {
     REPORT: `/report`,
     TELEMETRY:`${BASE_TB_URL}${BASE_PLUGIN}/telemetry/DEVICE/`,
