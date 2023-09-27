@@ -6,6 +6,7 @@ const route = require("express").Router
 const routes = new route
 
 routes.get("/", (req, res) => {
+  console.log("Port")
   return res.status(200).json("working!");
 });
 
