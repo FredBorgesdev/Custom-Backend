@@ -12,7 +12,7 @@ const credentials = {
     cert: certificate,
 };
 const httpsServer = https.createServer(credentials, app)
-httpsServer.listen(BASE_PORT, () => {
+httpsServer.listen(BASE_PORT, BASE_API,() => {
     console.log('Server port:' + BASE_PORT)
-    //console.log(httpsServer)
+    console.log(httpsServer.address())
 }) 
