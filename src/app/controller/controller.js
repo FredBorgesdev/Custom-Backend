@@ -9,6 +9,7 @@ class Controller {
 
     res.setHeader('Content-disposition', `inline filename="${fileName}"`)
     res.setHeader('Content-type', 'application/pdf')
+    console.log("aqui")
     try {
       const reqmodel = new reqModel(req.body.id,
         utils.addToTimestamp(req.body.startTs,"06:00:00"),
