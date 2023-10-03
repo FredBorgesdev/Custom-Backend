@@ -5,7 +5,7 @@ const fs = require('fs');
 
 
 const privateKey = fs.readFileSync('/etc/letsencrypt/live/prd.iotew.com.br/fullchain.pem', 'utf8');
-const certificate = fs.readFileSync(' /etc/letsencrypt/live/prd.iotew.com.br/privkey.pem', 'utf8');
+const certificate = fs.readFileSync('/etc/letsencrypt/live/prd.iotew.com.br/privkey.pem', 'utf8');
 
 const credentials = {
     key: privateKey,
