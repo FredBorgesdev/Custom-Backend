@@ -11,6 +11,8 @@ const credentials = {
     key: privateKey,
     cert: certificate,
 };
+console.log(credentials)
+
 const httpsServer = https.createServer(credentials, app)
 httpsServer.listen(BASE_PORT, () => {
   console.log('Server port:' + BASE_PORT)
