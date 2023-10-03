@@ -1,53 +1,151 @@
-const  express = require('express');
+function currenteTime() {
+  var now = new Date()
 
-function timeStamp() {
-    // Create a date object with the current time
-      var now = new Date();
-    
-    // Create an array with the current month, day and time
-      var date = [ now.getDate(),now.getMonth() + 1, now.getFullYear() ];
-    
-    // Create an array with the current hour, minute and second
-      var time = [ now.getHours(), now.getMinutes(), now.getSeconds() ];
-    
-    // Determine AM or PM suffix based on the hour
-      var suffix = ( time[0] < 12 ) ? "AM" : "PM";
-    
-    // Convert hour from military time
-      time[0] = ( time[0] < 12 ) ? time[0] : time[0] - 12;
-    
-    // If hour is 0, set it to 12
-      time[0] = time[0] || 12;
-    
-    // If seconds and minutes are less than 10, add a zero
-      for ( var i = 1; i < 3; i++ ) {
-        if ( time[i] < 10 ) {
-          time[i] = "0" + time[i];
-        }
-      }
-    
-    // Return the formatted string
-    const stamp = date.join("_")+ time.join("_");
-      return stamp
+  var date = [now.getDate(), now.getMonth() + 1, now.getFullYear()]
+
+  var time = [now.getHours(), now.getMinutes(), now.getSeconds()]
+
+  var suffix = time[0] < 12 ? "AM" : "PM"
+
+  time[0] = time[0] < 12 ? time[0] : time[0] - 12
+
+  time[0] = time[0] || 12
+
+  for (var i = 1; i < 3; i++) {
+    if (time[i] < 10) {
+      time[i] = "0" + time[i]
+    }
+  } for (var i = 1; i < 3; i++) {
+    if (date[i] < 10) {
+      date[i] = "0" + date[i]
+    }
+  }
+
+  const stamp = date.join("/") + "_" + time.join(":")
+  return stamp
+}
+
+function addToTimestamp(date, desiredTime) {
+  const dateWithTime = new Date(`${date} ${desiredTime}`)
+  return dateWithTime.getTime()
+}
+
+function timeStampConverter(ts) {
+  var date = new Date(ts)
+  var time = [date.getHours(), date.getMinutes(), date.getSeconds()]
+  const current = [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+
+  for (var i = 0; i < 3; i++) {
+    if (current[i] < 10) {
+      current[i] = "0" + current[i]
+    }
+    if (time[i] < 10) {
+      time[i] = "0" + time[i]
+    }
+  }
+  return current.join("/") + " " + time.join(":")
+}
+function timeStampConverterInverso(ts) {
+  var date = new Date(ts)
+  var time = [date.getHours(), date.getMinutes(), date.getSeconds()]
+  const current = [ date.getDate(), date.getMonth() + 1,date.getFullYear()]
+
+  for (var i = 0; i < 3; i++) {
+    if (current[i] < 10) {
+      current[i] = "0" + current[i]
+    }
+    if (time[i] < 10) {
+      time[i] = "0" + time[i]
+    }
+  }
+  return current.join("/") + " " + time.join(":")
+}
+
+function addCelsius(value) {
+  if (value !== "not_found" && value !== "nan") return value + "C°"
+  else return "*"
+}
+
+function setBetween(start, end) {
+  const startDate = new Date(start)
+  const endDate = new Date(end)
+
+  const datesArray = []
+  let current = startDate
+  do {
+    const day = String(current.getDate()).padStart(2, '0');
+    const month = String(current.getMonth() + 1).padStart(2, '0')
+    const year = current.getFullYear()
+    const formattedDate = `${day}/${month}/${year}`
+    datesArray.push(formattedDate)
+
+    current.setDate(current.getDate() + 1)
+  } while (current <= endDate)
+
+  return datesArray
+}
+
+function temperatureDate(data, start, end) {
+  const morningHours = [6, 7, 8, 9, 10, 11]
+  const afternoonHours = [12, 13, 14, 15, 16, 17]
+  const eveningHours = [18, 19, 20, 21, 22, 23]
+
+  const filteredList = {}
+  const dateRange = setBetween(start, end);
+  const lastIndex = dateRange.length - 1
+  const currentHour = new Date().getHours
+
+  let lastKey = ''
+  dateRange.forEach((date) => {
+    filteredList[date] = {
+      morning: { ts: "SM", value: "*" },
+      afternoon: { ts: "SM", value: "*" },
+      evening: { ts: "SM", value: "*" },
+    }
+  })
+
+  Object.values(data).forEach((temp) => {
+    const currentDate = new Date(temp.ts)
+    const day = currentDate.getDate().toString().padStart(2, '0')
+    const month = (currentDate.getMonth() + 1).toString().padStart(2, '0')
+    const year = currentDate.getFullYear()
+    const hour = currentDate.getHours()
+
+    const key = `${day}/${month}/${year}`
+    lastKey = key
+
+    if (morningHours.includes(hour) && filteredList[key].morning.ts === "SM") {
+      filteredList[key].morning = { ts: temp.ts, value: temp.value }
     }
 
-    async function createPdf(doc,req,res) {
-      const{title , content} = req.body
-      let pdfContent = ``
-    
-      doc.pipe(res)
-      doc.addPage(3)
-      doc.fontSize(38).text("title", { align: 'center'})
-      doc.moveDown();
-      doc.fontSize(22).text("content", { align: 'left' })
-      doc.end()
-      doc.on('data', (chunk) => {
-        pdfContent += chunk;
-      });
-      return  Buffer.from(pdfContent).toString('base64')
+    if (afternoonHours.includes(hour) && filteredList[key].afternoon.ts === "SM") {
+      filteredList[key].afternoon = { ts: temp.ts, value: temp.value }
     }
-    
-    module.exports = {
-       timeStamp,
-       createPdf
-      }
+
+    if (eveningHours.includes(hour) && filteredList[key].evening.ts === "SM") {
+      filteredList[key].evening = { ts: temp.ts, value: temp.value }
+    }
+  })
+  if (dateRange[lastIndex] === (currenteTime().slice(0, 10))) {
+    if (!morningHours.includes(currentHour) && filteredList[lastKey].morning.ts === "SM")
+      filteredList[lastKey].morning.value = "**"
+    if (!afternoonHours.includes(currentHour) && filteredList[lastKey].afternoon.ts === "SM")
+      filteredList[lastKey].afternoon.value = "**"
+    if (!eveningHours.includes(currentHour) && filteredList[lastKey].evening.ts === "SM") {
+      filteredList[lastKey].evening.value = "**"
+    }
+  }
+  return filteredList
+}
+
+
+
+
+module.exports = {
+  currenteTime,
+  timeStampConverter,
+  timeStampConverterInverso,
+  temperatureDate,
+  addToTimestamp,
+  addCelsius,
+}
