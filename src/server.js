@@ -4,16 +4,15 @@ const { BASE_PORT, BASE_API } = require("./urls")
 const fs = require('fs');
 
 
-const privateKey = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/fullchain.pem', 'utf8');
-const certificate = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/privkey.pem', 'utf8');
+const privateKey = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/fullchain.pem');
+const certificate = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/privkey.pem');
 
 const credentials = {
     key: privateKey,
     cert: certificate,
 };
-console.log(credentials)
 
 const httpsServer = https.createServer(credentials, app)
 httpsServer.listen(BASE_PORT, () => {
-  console.log('Server port:' + BASE_PORT)
+    console.log('Server port:' + BASE_PORT)
 }) 
