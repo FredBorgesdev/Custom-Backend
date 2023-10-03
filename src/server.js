@@ -13,7 +13,7 @@ try {
   }
 
   const httpsServer = https.createServer(credentials, app)
-  httpsServer.listen(BASE_PORT, BASE_API, () => {
+  httpsServer.listen(BASE_PORT, () => {
     console.log('Server port: ' + BASE_PORT)
   })
 } catch (error) {
