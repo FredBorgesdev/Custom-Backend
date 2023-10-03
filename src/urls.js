@@ -1,5 +1,5 @@
 const BASE_PORT = '3000'
-const BASE_API = 'https://hml.iotew.com.br'
+const BASE_API = 'https://api.iotew.com.br'
 const BASE_PLUGIN = '/plugins'
 const BASE_TB_URL = `http://app.iotew.com.br/api`
 module.exports = {
