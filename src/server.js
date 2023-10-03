@@ -4,7 +4,7 @@ const { BASE_PORT, BASE_API } = require("./urls")
 const fs = require('fs');
 
 
-const privateKey = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/fullchain.pem');
+const privateKey = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/cert.pem');
 const certificate = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/privkey.pem');
 
 const credentials = {
