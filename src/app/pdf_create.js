@@ -38,11 +38,13 @@ function createTable(data, doc) {
   const lateXStart = morningXStart + sizes.divX.cellSize
   const nightXStart = lateXStart + sizes.divX.cellSize
   let endTableY = 0
+  let lineCount = 0
 
   Object.keys(data).forEach((item, index) => {
     let startY = 150 + sizes.cell.height * (index + 1)
     endTableY = startY
     const day = data[item]
+    lineCount++
 
     doc.rect(sizes.margin.X, startY, sizes.cell.width, sizes.cell.height).stroke()
     doc.rect(morningXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
@@ -68,15 +70,15 @@ function createTable(data, doc) {
       doc.text(day.evening.ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
       doc.text(day.evening.value, nightXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
-    if (day.morning && day.morning.value.startsWith("SM")) {
+    if (day.morning && day.morning.ts.startsWith("SM")) {
       foundSM = true
     }
 
-    if (day.afternoon && day.afternoon.value.startsWith("SM")) {
+    if (day.afternoon && day.afternoon.ts.startsWith("SM")) {
       foundSM = true
     }
 
-    if (day.evening && day.evening.value.startsWith("SM")) {
+    if (day.evening && day.evening.ts.startsWith("SM")) {
       foundSM = true
     }
     if (index === Object.keys(data).length - 1 && (day.morning.value.endsWith("**") || day.afternoon.value.endsWith("**") || day.evening.value.endsWith("**"))) {
@@ -85,6 +87,10 @@ function createTable(data, doc) {
 
   })
 
+  if(lineCount>=21){
+    endTableY = 0 
+    doc.addPage()
+  }
   if (foundSM) {
     doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY + sizes.margin.word)
 
