@@ -1,6 +1,6 @@
 const app = require("./app.js")
 const https = require("https")
-const { BASE_PORT,BASE_API } = require("./urls")
+const { BASE_PORT } = require("./urls")
 const fs = require('fs')
 
 try {
