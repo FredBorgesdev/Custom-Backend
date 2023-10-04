@@ -57,17 +57,26 @@ function createTable(data, doc) {
 
     doc.text(item.slice(0, 5), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base)
     if (day.morning) {
-      doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
+      if (day.morning.ts==="SM")
+        doc.text(day.morning.ts, morningXStart + sizes.margin.base, startY + sizes.margin.base)
+      else
+        doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
       doc.text(day.morning.value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
 
     if (day.afternoon) {
-      doc.text(day.afternoon.ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
+      if (day.afternoon.ts ==="SM")
+        doc.text(day.afternoon.ts,  lateXStart + sizes.margin.base, startY + sizes.margin.base)
+      else
+        doc.text(day.afternoon.ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
       doc.text(day.afternoon.value, lateXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
 
     if (day.evening) {
-      doc.text(day.evening.ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
+      if (day.evening.ts==="SM")
+        doc.text(day.evening.ts, nightXStart + sizes.margin.base, startY + sizes.margin.base)
+      else
+        doc.text(day.evening.ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
       doc.text(day.evening.value, nightXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
     if (day.morning && day.morning.ts.startsWith("SM")) {
@@ -87,8 +96,8 @@ function createTable(data, doc) {
 
   })
 
-  if(lineCount>=21){
-    endTableY = 0 
+  if (lineCount >= 21) {
+    endTableY = 0
     doc.addPage()
   }
   if (foundSM) {
@@ -169,7 +178,7 @@ function createHeader(doc, infos, period) {
   doc.fontSize(sizes.font.font9)
 
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30).stroke()
-  doc.rect(sizes.margin.X + sizes.divX.px400, (sizes.margin.Y+sizes.margin.base)*2, sizes.cell.width - sizes.divX.px400, sizes.cell.height30).stroke()
+  doc.rect(sizes.margin.X + sizes.divX.px400, (sizes.margin.Y + sizes.margin.base) * 2, sizes.cell.width - sizes.divX.px400, sizes.cell.height30).stroke()
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30 * 2).stroke()
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30 * 3).stroke()
   doc.rect(sizes.margin.X + sizes.divX.px200, sizes.margin.Y * 4, sizes.cell.width - sizes.divX.px200, sizes.cell.height30).stroke()
@@ -188,7 +197,7 @@ function createHeader(doc, infos, period) {
 
 
   doc.text(infos.customer, sizes.margin.X + sizes.margin.base, sizes.margin.Y + sizes.margin.Y)
-  doc.text(infos.crmv, sizes.margin.X + sizes.divX.px400 + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base*2)
+  doc.text(infos.crmv, sizes.margin.X + sizes.divX.px400 + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base * 2)
   doc.text(infos.supervisor, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base * 2)
   doc.text(period, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
   doc.text(infos.field, sizes.margin.X + sizes.divX.px200 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
