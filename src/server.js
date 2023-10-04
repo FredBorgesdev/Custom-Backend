@@ -1,6 +1,6 @@
 const app = require("./app.js")
 const https = require("https")
-const { BASE_PORT } = require("./urls")
+const { BASE_PORT, BASE_URL } = require("./urls")
 const fs = require('fs')
 
 try {
@@ -12,8 +12,8 @@ try {
     cert: certificate,
   }
 
-  const httpsServer = https.createServer(app)
-  httpsServer.listen(BASE_PORT,  () => {
+  const httpsServer = https.createServer(credentials, app)
+  httpsServer.listen(BASE_PORT, BASE_URL, () => {
     console.log('Server port: ' + BASE_PORT)
     const serverAddress = httpsServer.address();
     const ipAddress = serverAddress.address;
