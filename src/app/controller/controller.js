@@ -11,8 +11,8 @@ class Controller {
     res.setHeader('Content-type', 'application/pdf')
     try {
       const reqmodel = new reqModel(req.body.id,
-        utils.addToTimestamp(req.body.startTs,"06:00:00"),
-        utils.addToTimestamp(req.body.endTs,"23:59:59"),
+        utils.addToTimestamp(req.body.startTs, "06:00:00"),
+        utils.addToTimestamp(req.body.endTs, "23:59:59"),
         req.body.sensor,
         req.body.customer,
         req.body.field,
@@ -21,7 +21,7 @@ class Controller {
         req.body.token)
 
       let temperature = ''
-      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor,reqmodel.token, res)
+      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token, res)
 
       await pdfUtils.create(temperature, reqmodel, res)
 
