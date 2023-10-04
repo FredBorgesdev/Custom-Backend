@@ -12,8 +12,8 @@ try {
     cert: certificate,
   }
 
-  const httpsServer = https.createServer(credentials, app)
-  httpsServer.listen(BASE_PORT, () => {
+  const httpsServer = https.createServer(app)
+  httpsServer.listen(BASE_PORT,  () => {
     console.log('Server port: ' + BASE_PORT)
     const serverAddress = httpsServer.address();
     const ipAddress = serverAddress.address;
