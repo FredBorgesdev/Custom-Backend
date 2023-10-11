@@ -11,5 +11,7 @@ routes.get("/", (req, res) => {
 
 routes.post(REPORT, validator, (req, res) => controller.report(req, res))
 
+routes.get()
+
 
 module.exports = routes
