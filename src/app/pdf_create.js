@@ -43,6 +43,7 @@ function createTable(data, doc) {
   Object.keys(data).forEach((item, index) => {
     let startY = 150 + sizes.cell.height * (index + 1)
     endTableY = startY
+    let aux = false
     const day = data[item]
     lineCount++
 
@@ -56,24 +57,30 @@ function createTable(data, doc) {
     doc.rect(nightXStart + sizes.divX.cellSize, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
 
     doc.text(item.slice(0, 5), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base)
+
     if (day.morning) {
-      if (day.morning.ts==="SM")
+      if (day.morning.ts === "SM")
         doc.text(day.morning.ts, morningXStart + sizes.margin.base, startY + sizes.margin.base)
       else
         doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
       doc.text(day.morning.value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
+    if (lineCount > 21 && aux===false) {
+      endTableY = 0
+      aux = true
+      doc.addPage()
+    }
 
     if (day.afternoon) {
-      if (day.afternoon.ts ==="SM")
-        doc.text(day.afternoon.ts,  lateXStart + sizes.margin.base, startY + sizes.margin.base)
+      if (day.afternoon.ts === "SM")
+        doc.text(day.afternoon.ts, lateXStart + sizes.margin.base, startY + sizes.margin.base)
       else
         doc.text(day.afternoon.ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
       doc.text(day.afternoon.value, lateXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
 
     if (day.evening) {
-      if (day.evening.ts==="SM")
+      if (day.evening.ts === "SM")
         doc.text(day.evening.ts, nightXStart + sizes.margin.base, startY + sizes.margin.base)
       else
         doc.text(day.evening.ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
@@ -96,10 +103,6 @@ function createTable(data, doc) {
 
   })
 
-  if (lineCount >= 21) {
-    endTableY = 0
-    doc.addPage()
-  }
   if (foundSM) {
     doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY + sizes.margin.word)
 
