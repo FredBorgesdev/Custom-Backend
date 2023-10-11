@@ -14,7 +14,7 @@ module.exports = {
     },
     PROTOTYPE: {
         PAYLOAD: '/prototype/payload',
-        
+        VIEW: '/prototype/timeseries'
     },
     TELEMETRY: `${BASE_TB_URL}${BASE_PLUGIN}/telemetry/DEVICE/`,
     LOGIN_TB: `${BASE_TB_URL}/auth/login`,
