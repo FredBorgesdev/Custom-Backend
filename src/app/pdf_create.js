@@ -39,9 +39,16 @@ function createTable(data, doc) {
   const nightXStart = lateXStart + sizes.divX.cellSize
   let endTableY = 0
   let lineCount = 0
+  let aux = false
+  let handler = 0
+
 
   Object.keys(data).forEach((item, index) => {
-    let startY = 150 + sizes.cell.height * (index + 1)
+
+    let startY = (index >= 30) ? (150 + sizes.cell.height * (handler + 1)) : (150 + sizes.cell.height * (index + 1))
+
+    if (index >= 30) handler++
+
     endTableY = startY
     let aux = false
     const day = data[item]
@@ -99,6 +106,11 @@ function createTable(data, doc) {
     }
     if (index === Object.keys(data).length - 1 && (day.morning.value.endsWith("**") || day.afternoon.value.endsWith("**") || day.evening.value.endsWith("**"))) {
       todayEmpty = true;
+    }
+    if (lineCount > 30 && aux === false) {
+      endTableY = 0
+      aux = true
+      doc.addPage()
     }
 
   })
