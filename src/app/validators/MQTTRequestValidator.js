@@ -7,29 +7,20 @@ const messageSchema = yup.object().shape({
   inputData: yup.string().required(),
 });
 
-// Define a schema for the payloadData array
-const payloadDataSchema = yup
-  .array()
-  .of(
-    yup.lazy((value) => {
-      if (value.device) {
-        return messageSchema;
-      } else {
-        throw new yup.ValidationError(
-          strings.errorMessages.mqttDeviceError,
-          value,
-          "payloadData"
-        );
-      }
-    })
-  )
-  .min(1);
-
-
 // Define a schema for the entire request body
 const payloadSchema = yup.object().shape({
   device: yup.string().required(),
-  payloadData: payloadDataSchema,
+  payloadData: yup
+    .array()
+    .of(
+      yup.object().when("device", {
+        is: (device) => !!device,
+        then: messageSchema,
+        otherwise: yup.string().strip(),
+      })
+    )
+    .min(1)
+    .required(),
 });
 
 module.exports = async (req, res, next) => {
@@ -42,6 +33,8 @@ module.exports = async (req, res, next) => {
     // If validation passes, call the next middleware
     next();
   } catch (error) {
-    res.status(400).send(strings.errorMessages.mqttDataInputError);
+    // If validation fails, send a 400 response with error messages
+    const validationErrors = error.inner.map((err) => err.message);
+    res.status(400).send(validationErrors);
   }
 };
