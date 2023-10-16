@@ -14,5 +14,6 @@ module.exports = {
     BASE_TB_URL,
     BASE_PORT,
     BASE_URL,
+    MQTT_URL: "/mqtt",
     NOTHING: ``
 }
