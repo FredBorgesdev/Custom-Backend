@@ -1,21 +1,25 @@
-const app = require("./app.js")
-const https = require("https")
-const { BASE_PORT, BASE_URL } = require("./urls")
-const fs = require('fs')
+const app = require("./app.js");
+const https = require("https");
+const { BASE_PORT, BASE_URL } = require("./urls");
+const fs = require("fs");
 
 try {
-  /*
-  const privateKey = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/privkey.pem', 'utf8')
-  const certificate = fs.readFileSync('/etc/letsencrypt/live/app.iotew.com.br/fullchain.pem', 'utf8')
+  const privateKey = fs.readFileSync(
+    "/etc/letsencrypt/live/app.iotew.com.br/privkey.pem",
+    "utf8"
+  );
+  const certificate = fs.readFileSync(
+    "/etc/letsencrypt/live/app.iotew.com.br/fullchain.pem",
+    "utf8"
+  );
 
   const credentials = {
     key: privateKey,
     cert: certificate,
-  }
-  */
-  const httpsServer = https.createServer(app)
-  app.listen(BASE_PORT, () => {
-  })
+  };
+
+  const httpsServer = https.createServer(credentials, app);
+  httpsServer.listen(BASE_PORT, BASE_URL, () => {});
 } catch (error) {
-  console.error('Erro ao configurar o servidor HTTPS:', error)
+  console.error("Erro ao configurar o servidor HTTPS:", error);
 }

@@ -1,4 +1,5 @@
 const mqtt = require("mqtt");
+const strings = require("../../res/strings");
 
 class MQTTController {
   constructor() {
@@ -13,12 +14,12 @@ class MQTTController {
 
     // Connect the client when the instance is created
     this.client.on("connect", () => {
-      console.log("Conectado ao broker MQTT.");
+      console.log(strings.successMessages.mqttConnectionSuccess);
     });
 
     // Handle errors
     this.client.on("error", (err) => {
-      console.error("Erro na conexão ao broker MQTT:", err.message);
+      console.error(strings.errorMessages.mqttConnectionError, err.message);
     });
   }
 
@@ -26,9 +27,8 @@ class MQTTController {
     return new Promise((resolve, reject) => {
       // Check if the client is connected
       if (!this.client.connected) {
-        console.error("O client MQTT não está conectado!");
-        res.status(500).send("Falha ao publicar dados!");
-        reject(new Error("O client MQTT não está conectado!"));
+        res.status(500).send(strings.errorMessages.mqttConnectionError);
+        reject(new Error(strings.errorMessages.mqttConnectionError));
         return;
       }
 
@@ -59,10 +59,10 @@ class MQTTController {
         (err) => {
           if (err) {
             console.error(err.message);
-            res.status(500).send("Falha ao publicar dados!");
+            res.status(500).send(strings.errorMessages.mqttPublicationError);
             reject(err);
           } else {
-            res.status(201).send("Dados publicados com sucesso!");
+            res.status(201).send(strings.successMessages.mqttPublicationSuccess);
             resolve();
           }
         }
