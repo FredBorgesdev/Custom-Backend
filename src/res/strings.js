@@ -1,11 +1,11 @@
 module.exports = {
   errorMessages: {
-    notFound: "Erro: página não encontrada.",
-    internalServerError: "Erro: ocorreu um erro interno do servidor.",
-    mqttDataInputError: "Erro: dados não estão corretamente definidos!",
-    mqttConnectionError: "Erro: o client MQTT não está conectado!",
-    mqttPublicationError: "Erro: falha ao publicar dados!",
-    mqttDeviceError: "Erro: Dispositivo está vinculado à mensagem.",
+    notFound: "Página não encontrada.",
+    internalServerError: "Ocorreu um erro interno do servidor.",
+    mqttDataInputError: "Dados não estão corretamente definidos!",
+    mqttConnectionError: "O client MQTT não está conectado!",
+    mqttPublicationError: "Falha ao publicar dados!",
+    mqttDeviceError: "Dispositivo não está vinculado à mensagem.",
   },
   emptyMessages: {
     smStatusCaption: "SM: Sem medição encontrada no período",
