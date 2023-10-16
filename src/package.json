@@ -3,6 +3,7 @@
     "version": "1.0.0",
     "scripts": {
         "dev": "nodemon server.js",
+        "local": "nodemon localServer.js",
         "start": "node server.js"
     },
     "dependencies": {

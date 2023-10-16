@@ -3,6 +3,7 @@ const https = require("https");
 const { BASE_PORT, BASE_URL } = require("./urls");
 const fs = require("fs");
 
+
 try {
   const privateKey = fs.readFileSync(
     "/etc/letsencrypt/live/app.iotew.com.br/privkey.pem",
