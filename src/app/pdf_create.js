@@ -5,7 +5,8 @@ const { sizes } = require("../res/values")
 
 async function create(data, infos, res) {
 
-  const doc = new pdf({ size: 'A4' })
+  const doc = new pdf({ size: 'A4', bufferPages: true })
+
 
   doc.pipe(res)
   let firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
@@ -21,12 +22,13 @@ async function create(data, infos, res) {
 
   createTable(finalData, doc, false)
 
+  createPageFooter(doc)
   doc.end()
+  // updatePageNumbers(doc, totalPages);
 
   res.status(200)
   return doc
 }
-
 
 function createTable(data, doc) {
   tableHeader(doc)
@@ -125,8 +127,6 @@ function createTable(data, doc) {
 
 }
 
-
-
 function tableHeader(doc) {
   doc.fontSize(sizes.font.font12)
 
@@ -211,6 +211,26 @@ function createHeader(doc, infos, period) {
   doc.text(infos.field, sizes.margin.X + sizes.divX.px200 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
 
 }
+
+function createPageFooter(doc) {
+  let pages = doc.bufferedPageRange();
+  for (let i = 0; i < pages.count; i++) {
+    doc.switchToPage(i);
+
+    //Footer: Add page number
+    let oldBottomMargin = doc.page.margins.bottom;
+    doc.page.margins.bottom = 0
+    doc
+      .text(
+        `Pagina ${i + 1} de ${pages.count}`,
+        0,
+        doc.page.height - (oldBottomMargin / 2),
+        { align: 'right' }
+      );
+    doc.page.margins.bottom = oldBottomMargin
+  }
+}
+
 module.exports = {
   create
 }
