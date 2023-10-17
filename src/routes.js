@@ -11,7 +11,7 @@ routes.get("/", (req, res) => {
   return res.status(200).json("working!")
 })
 
-routes.post(REPORT, reportValidator, (req, res) => reportController.report(req, res));
+routes.post(REPORT.GENERATE, reportValidator, (req, res) => reportController.report(req, res));
 
 routes.post(MQTT_URL, mqttValidator, (req, res) => mqttController.publishTelemetry(req, res));
 
