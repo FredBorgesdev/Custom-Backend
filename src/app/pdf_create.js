@@ -72,11 +72,6 @@ function createTable(data, doc) {
         doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
       doc.text(day.morning.value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
-    if (lineCount > 21 && aux===false) {
-      endTableY = 0
-      aux = true
-      doc.addPage()
-    }
 
     if (day.afternoon) {
       if (day.afternoon.ts === "SM")
