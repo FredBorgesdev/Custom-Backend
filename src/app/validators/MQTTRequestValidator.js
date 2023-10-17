@@ -11,6 +11,7 @@ module.exports = async (req, res, next) => {
     });
 
     const schema = yup.object().shape({
+      token: yup.string().required(),
       device: yup.string().required(),
       payloadData: yup.array().of(messageSchema).min(1).required(),
     });
@@ -21,6 +22,7 @@ module.exports = async (req, res, next) => {
     // If validation passes, call the next middleware
     next();
   } catch (err) {
+    console.log(err);
     return res.status(400).send(strings.errorMessages.mqttDataInputError);
   }
 };
