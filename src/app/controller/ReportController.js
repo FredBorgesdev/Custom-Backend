@@ -3,7 +3,7 @@ const pdfUtils = require("../pdf_create")
 const service = require('../service/Service')
 const reqModel = require("../models/ReportRequest")
 
-class Controller {
+class ReportController {
   async report(req, res) {
     const fileName = 'report' + utils.currenteTime() + '.pdf'
 
@@ -31,5 +31,5 @@ class Controller {
     }
   }
 }
-module.exports = new Controller()
+module.exports = new ReportController()
 
