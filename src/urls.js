@@ -20,11 +20,6 @@ module.exports = {
     LOGIN_TB: `${BASE_TB_URL}/auth/login`,
     REFRESH_TB: `${BASE_TB_URL}/auth/token`,
     VALUE_TS: '/values/timeseries?',
-
-    BASE_API,
-    BASE_TB_URL,
-    BASE_PORT,
-    BASE_URL,
     MQTT_URL: "/mqtt",
     NOTHING: ``
 }
