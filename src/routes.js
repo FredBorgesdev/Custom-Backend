@@ -17,7 +17,7 @@ routes.get("/", (req, res) => {
 
 routes.post(REPORT.GENERATE, reportValidator, (req, res) => reportController.report(req, res))
 
-routes.get(PROTOTYPE.VIEW, prototypeValidator, (req,res) => prototypeController.getData(req,res))
+routes.post(PROTOTYPE.PAYLOAD, prototypeValidator, (req,res) => prototypeController.getData(req,res))
 
 routes.post(MQTT_URL, mqttValidator, (req, res) => mqttController.publishTelemetry(req, res))
 
