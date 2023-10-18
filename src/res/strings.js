@@ -18,4 +18,9 @@ module.exports = {
     mqttPublicationSuccess: "Dados publicados com sucesso!",
     mqttConnectionSuccess: "Conectado ao broker MQTT.",
   },
+  reportService:{
+    name: "Follow Up Report",
+    type: "Follow Up Report",
+    severityMinor: "MINOR"
+  }
 };
