@@ -1,6 +1,6 @@
 const fetch = require('node-fetch');
 const Temperature = require("../models/Temperature.js")
-const { REPORT_SERVICE, VALUE_TS } = require("../../urls.js")
+const { REPORT_SERVICE } = require("../../urls.js")
 const { reportService } = require("../../res/strings.js")
 const validator = require("../validators/ReportResponseValidate.js")
 const { NoContentError, InternalServerError, UnidentifiedError } = require("../middleware/CustomErrors.js")
@@ -14,7 +14,7 @@ class ReportService {
                 'startTs': startTs,
                 'endTs': endTs
             })
-            const response = await fetch(REPORT_SERVICE.TELEMETRY + id + VALUE_TS + query + "&limit=9000&orderBy=ASC", {
+            const response = await fetch(REPORT_SERVICE.TELEMETRY + id + REPORT_SERVICE.VALUE_TS + query + "&limit=9000&orderBy=ASC", {
                 method: 'GET',
                 headers: {
                     'X-Authorization': `Bearer ${token}`
