@@ -1,6 +1,6 @@
 const utils = require("../../utils")
 const pdfUtils = require("../pdf_create")
-const service = require('../service/Service')
+const service = require('../service/ReportService')
 const reqModel = require("../models/ReportRequest")
 
 class ReportController {
@@ -21,8 +21,9 @@ class ReportController {
         req.body.token)
 
       let temperature = ''
-      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token, res)
 
+      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token)
+      await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token)
       await pdfUtils.create(temperature, reqmodel, res)
 
     } catch (error) {
