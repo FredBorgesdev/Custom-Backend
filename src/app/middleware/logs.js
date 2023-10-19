@@ -1,4 +1,4 @@
-function logger(req, res, next) {
+module.exports = function (req, res, next) {
   req.on('error', (err) => {
     console.error(`[ERROR] ${new Date()}: ${req.method} ${req.path} - ${err.message}`);
   })
@@ -7,6 +7,12 @@ function logger(req, res, next) {
     console.warn(`[WARN] ${new Date()}: ${req.method} ${req.path} - ${message}`);
   })  
 
-  next() // Continue com a execução dos próximos middlewares
+  res.on('finish', () => {
+    const status = res.statusCode;
+
+    if (status < 200 || status >= 300) {
+      console.error(`[ERROR] ${new Date()}: ${req.method} ${req.path} - Status: ${status}`);
+    }
+  });
+  next() 
 }
-module.exports = logger

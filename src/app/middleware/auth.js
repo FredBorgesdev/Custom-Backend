@@ -9,7 +9,6 @@ module.exports = async (req, res, next) => {
 
     if (publicEndpoints.includes(req.path)) return next()
 
-    console.log(req.path)
     const authHeader = req.headers.authorization
 
     if (!authHeader) {
@@ -19,9 +18,6 @@ module.exports = async (req, res, next) => {
 
     try {
         const decoded = await promisify(jwt.verify)(token, Buffer.from(PRIVATE_KEY, "base64").toString('utf-8'))
-
-        console.log(decoded)
-
         return next()
     } catch (err) {
         return res.status(401).json({ error: 'Token invalid' })
