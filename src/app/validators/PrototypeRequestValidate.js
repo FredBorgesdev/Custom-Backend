@@ -5,7 +5,8 @@ module.exports = async (req, res, next) => {
 
         const input = Yup.object().shape({
             key: Yup.string().required("key não pode estar vazio"),
-            value: Yup.lazy().required("cannot be empty")
+            value: Yup.mixed().required("cannot be empty"),
+            suffix: Yup.string()
         })
         const schema = Yup.object().shape({
             id: Yup.string().required("O Campo 'id' é obrigatorio"),
@@ -16,7 +17,7 @@ module.exports = async (req, res, next) => {
             abortEarly: false
         })
         return next()
-    } catch (error) {
+    } catch (err) {
         const errorMessages = {};
 
         if (err.inner && err.inner.length > 0) {

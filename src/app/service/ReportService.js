@@ -1,4 +1,4 @@
-const fetch = require('node-fetch');
+const fetchCustom = require('./Fetch');
 const Temperature = require("../models/Temperature.js")
 const { REPORT_SERVICE } = require("../../urls.js")
 const { reportService } = require("../../res/strings.js")
@@ -14,12 +14,8 @@ class ReportService {
                 'startTs': startTs,
                 'endTs': endTs
             })
-            const response = await fetch(REPORT_SERVICE.TELEMETRY + id + REPORT_SERVICE.VALUE_TS + query + "&limit=9000&orderBy=ASC", {
-                method: 'GET',
-                headers: {
-                    'X-Authorization': `Bearer ${token}`
-                },
-            })
+            const url = REPORT_SERVICE.TELEMETRY + id + REPORT_SERVICE.VALUE_TS + query + "&limit=9000&orderBy=ASC"
+            const response = await fetchCustom(url, token, {}, "GET")
             if (response.ok) {
                 const data = await response.json()
                 const result = await validator(data)
@@ -60,15 +56,14 @@ class ReportService {
                 acknowledged: true,
                 cleared: true
             }
-            const response = await fetch(REPORT_SERVICE.ALARM, {
-                method: 'POST',
+            const options =  {
                 headers: {
                     'accept': 'application/json',
                     'Content-Type': 'application/json',
-                    'X-Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify(body)
-            })
+            }
+            const response = await fetchCustom(REPORT_SERVICE.ALARM, token,options, 'POST')
 
             if (!response.ok) {
                 throw new UnidentifiedError(response.status, response.statusText)

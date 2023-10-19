@@ -1,8 +1,15 @@
 const jwt = require('jsonwebtoken')
 const { PRIVATE_KEY } = require('../../config/configs')
 const { promisify } = require('util')
+const { BASE_API } = require('../../urls')
 
+
+const publicEndpoints = [BASE_API]
 module.exports = async (req, res, next) => {
+
+    if (publicEndpoints.includes(req.path)) return next()
+
+    console.log(req.path)
     const authHeader = req.headers.authorization
 
     if (!authHeader) {

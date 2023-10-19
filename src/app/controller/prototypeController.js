@@ -3,7 +3,7 @@ class PrototypeController {
 
     async getData(req,res) {
 
-      res.send(200)
+      res.sendStatus(200)
       return Promise.resolve('data')
     }
     
