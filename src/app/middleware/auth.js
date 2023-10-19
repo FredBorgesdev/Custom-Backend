@@ -1,83 +1,23 @@
-const fetch = require('node-fetch')
-const { LOGIN_TB, REFRESH_TB } = require('../../urls')
-const session = require("../models/AuthModel")
-const { user, pwd, PRIVATE_KEY } = require("../../config/configs")
-const { verifyAccessToken } = require("../../config/auth")
+const jwt = require('jsonwebtoken')
+const { PRIVATE_KEY } = require('../../config/configs')
+const { promisify } = require('util')
 
-const refreshTokenInterval = 60 *60 *3 * 1000
-const TokenInterval = 60 * 60 * 24 * 7 * 1000 // 7 days in mili
+module.exports = async (req, res, next) => {
+    const authHeader = req.headers.authorization
 
-async function doLoginTB(user, pwd) {
+    if (!authHeader) {
+        return res.status(401).json({ error: 'Token not provided' })
+    }
+    const [, token] = authHeader.split(' ')
+
     try {
-        const response = await fetch(LOGIN_TB, {
-            method: 'POST',
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ 'username': user, 'password': pwd }),
-        })
-        if (response.ok) {
-            const data = await response.json()
-            session.accessToken = data.token
-            session.refreshToken = data.refreshToken
+        const decoded = await promisify(jwt.verify)(token, Buffer.from(PRIVATE_KEY, "base64").toString('utf-8'))
 
-            if(verifyAccessToken(data.token, PRIVATE_KEY))
-                next()
-        } else {
-            console.error('Erro no login: ', response.status, response.statusText)
-        }
+        console.log(decoded)
 
-    } catch (error) {
-        console.error('Erro ao realizar o login:', error.message)
+        return next()
+    } catch (err) {
+        return res.status(401).json({ error: 'Token invalid' })
     }
-}
 
-async function doRefreshToken() {
-    try {
-        const response = await fetch(REFRESH_TB, {
-            method: 'POST',
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${this.session.accessToken}`,
-            },
-            body: JSON.stringify({ refreshToken: this.session.refreshToken }),
-        })
-
-        if (response.ok) {
-            const data = await response.json()
-            session.accessToken = data.accessToken
-        } else {
-            console.error('Erro ao obter novo token de acesso: ', response.status, response.statusText)
-        }
-    } catch (error) {
-        console.error('Erro ao obter novo token de acesso:', error.message)
-    }
-}
-
-function setupTokenMiddleware() {
-    return async (req, res, next) => {
-        if (!session.logged) {
-            await doLoginTB(user, pwd)
-            session.logged = true
-        }
-        if (!session.accessToken) {
-            await doRefreshToken()
-        }
-        // Adicione o token aos cabeçalhos (headers) de todas as requisições
-        req.headers['X-Authorization'] = `Bearer ${session.accessToken}`
-
-
-        if (verifyAccessToken(session.accessToken, PRIVATE_KEY)){
-        }
-        next()
-    }
-}
-
-function getAccessToken() {
-    return session.accessToken
-}
-//setInterval(doRefreshToken, refreshTokenInterval)
-
-module.exports = {
-    setupTokenMiddleware,
-    doRefreshToken,
-    getAccessToken
 }
