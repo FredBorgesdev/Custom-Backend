@@ -22,5 +22,10 @@ module.exports = {
   emailServiceStrings: {
     reportEmailSubject: "Iotew - Novo relatório de auditoria",
     reportEmailMessage: `Está anexo abaixo o relatório de auditoria solicitado em:`
+  },
+  reportService:{
+    name: "Follow Up Report",
+    type: "Follow Up Report",
+    severityMinor: "MINOR"
   }
-};
+}

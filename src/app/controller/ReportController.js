@@ -1,13 +1,13 @@
 const utils = require("../../utils");
 const { emailServiceStrings } = require("../../res/strings")
 const pdfUtils = require("../pdf_create");
-const service = require('../service/Service');
+const service = require('../service/ReportService');
 const emailService = require("../service/EmailService");
 const reqModel = require("../models/ReportRequest");
 
 class ReportController {
   async report(req, res) {
-    const fileName = 'report' + utils.currentTime() + '.pdf';
+    const fileName = "report_" + utils.currentTime().replace(/\//g, "-") + ".pdf";
 
     res.setHeader('Content-disposition', `inline filename="${fileName}"`);
     res.setHeader('Content-type', 'application/pdf');
@@ -34,6 +34,9 @@ class ReportController {
         res
       );
 
+      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token);
+      await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token);
+
       const reportPDF = await pdfUtils.create(temperature, reqmodel, res);
 
       // Email data variables
@@ -49,8 +52,10 @@ class ReportController {
 
       // Email service call
       emailService.sendEmail(recipient, subject, message, attachments);
+
+      res.status(200);
     } catch (error) {
-      res.status(error.status).json(error.message);
+      res.status(500).json(error.message);
     }
   }
 }

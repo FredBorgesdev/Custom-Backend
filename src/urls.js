@@ -16,11 +16,15 @@ module.exports = {
         PAYLOAD: '/prototype/payload',
         VIEW: '/prototype/timeseries'
     },
+    REPORT_SERVICE:{
+        TELEMETRY: `${BASE_TB_URL}${BASE_PLUGIN}/telemetry/DEVICE/`,
+        ALARM: `${BASE_TB_URL}/alarm`
+    },
     TELEMETRY: `${BASE_TB_URL}${BASE_PLUGIN}/telemetry/DEVICE/`,
     LOGIN_TB: `${BASE_TB_URL}/auth/login`,
     REFRESH_TB: `${BASE_TB_URL}/auth/token`,
     VALUE_TS: '/values/timeseries?',
-    MQTT_URL: "/mqtt",
+    MQTT_URL: '/mqtt',
     NOTHING: ``
 }
 

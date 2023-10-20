@@ -7,7 +7,6 @@ async function create(data, infos, res) {
 
   const doc = new pdf({ size: 'A4', bufferPages: true })
 
-
   doc.pipe(res)
   let firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
   let lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
@@ -25,8 +24,6 @@ async function create(data, infos, res) {
   createPageFooter(doc)
   doc.end()
   // updatePageNumbers(doc, totalPages);
-
-  res.status(200)
   return doc
 }
 
