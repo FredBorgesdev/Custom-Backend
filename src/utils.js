@@ -1,4 +1,4 @@
-function currenteTime() {
+function currentTime() {
   var now = new Date()
 
   var date = [now.getDate(), now.getMonth() + 1, now.getFullYear()]
@@ -142,7 +142,7 @@ function temperatureDate(data, start, end) {
 
 
 module.exports = {
-  currenteTime,
+  currentTime,
   timeStampConverter,
   timeStampConverterInverso,
   temperatureDate,
