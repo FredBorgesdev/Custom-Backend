@@ -52,8 +52,6 @@ class ReportController {
 
       // Email service call
       emailService.sendEmail(recipient, subject, message, attachments);
-
-      res.status(200);
     } catch (error) {
       res.status(500).json(error.message);
     }
