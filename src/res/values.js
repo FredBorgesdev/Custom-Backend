@@ -1,4 +1,9 @@
 module.exports = {
+    status: {
+        ok: 200,
+        201:201,
+        noContent:204
+    },
     sizes: {
         font: {
             font9: 9,

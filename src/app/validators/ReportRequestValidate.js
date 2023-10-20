@@ -10,9 +10,7 @@ module.exports = async (req, res, next) => {
       customer: Yup.string().notRequired(),
       field: Yup.string().notRequired(),
       crmv: Yup.string().notRequired(),
-      supervisor: Yup.string().notRequired(),
-      token: Yup.string().required("Token de sessão expirado")
-
+      supervisor: Yup.string().notRequired()
     })
 
     await schemaReport.validate(req.body, {

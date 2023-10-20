@@ -2,7 +2,8 @@ const routes = require('./routes');
 const express = require('express');
 const cors = require('cors')
 const { BASE_API } = require('./urls')
-const { setupTokenMiddleware } = require('./app/middleware/auth'); // Importa as funções do arquivo auth.js
+const logger = require('./app/middleware/logs')
+const auth = require('./app/middleware/auth')
 
 class App {
   constructor() {
@@ -17,7 +18,8 @@ class App {
   }
   middlewares() {
     this.server.use(express.json());
-    //this.server.use(setupTokenMiddleware()); // Usa o middleware de token
+    this.server.use(logger)
+    this.server.use(auth)
   }
 
   routes() {
