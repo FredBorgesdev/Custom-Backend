@@ -11,7 +11,6 @@ module.exports = async (req, res, next) => {
     });
 
     const schema = yup.object().shape({
-      token: yup.string().required(),
       device: yup.string().required(),
       payloadData: yup.array().of(messageSchema).min(1).required(),
     });

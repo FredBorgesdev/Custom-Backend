@@ -11,7 +11,7 @@ class App {
     this.server.use(cors({
       origin: '*',
       methods: ['GET', 'POST'],
-      headers: ['X-Authorization', 'Content-Type']
+      headers: ['X-Authorization', 'Content-Type', 'Authorization']
     }))
     this.middlewares()
     this.routes()

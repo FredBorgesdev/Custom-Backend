@@ -28,7 +28,7 @@ class MQTTService {
     }
   }
 
-  async publishTelemetry(topic, message) {
+  async publishTelemetry(topic, message, res) {
     return new Promise((resolve, reject) => {
       // Check if the client is connected
       if (!this.client.connected) {

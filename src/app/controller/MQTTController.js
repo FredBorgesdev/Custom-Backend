@@ -39,7 +39,7 @@ class MQTTController {
     const message = this.createMessage(req);
 
     try {
-      mqttService.publishTelemetry(topic, message);
+      mqttService.publishTelemetry(topic, message, res);
     } catch (err){
       throw InternalServerError();
     }
