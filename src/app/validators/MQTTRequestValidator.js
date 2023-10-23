@@ -1,4 +1,4 @@
-const strings = require("../../res/strings");
+const { errorMessages } = require("../../res/strings");
 const yup = require("yup");
 
 module.exports = async (req, res, next) => {
@@ -23,7 +23,7 @@ module.exports = async (req, res, next) => {
     next();
   } catch (err) {
     return res.status(400).json({
-      error: strings.errorMessages.mqttDataInputError,
+      error: errorMessages.mqttDataInputError,
       message: err.message
     });
   }

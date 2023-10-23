@@ -15,10 +15,10 @@ routes.get("/", (req, res) => {
   return res.status(200).json("working!")
 })
 
-routes.post(REPORT.GENERATE, sessionAuthenticator, reportValidator, (req, res) => reportController.report(req, res))
+routes.post(REPORT.GENERATE, reportValidator, (req, res) => reportController.report(req, res))
 
-routes.post(PROTOTYPE.PAYLOAD, sessionAuthenticator, prototypeValidator, (req,res) => prototypeController.getData(req,res))
+routes.post(PROTOTYPE.PAYLOAD, prototypeValidator, (req,res) => prototypeController.getData(req,res))
 
-routes.post(MQTT_URL, sessionAuthenticator, mqttValidator, (req, res) => mqttController.publishTelemetry(req, res));
+routes.post(MQTT_URL, mqttValidator, (req, res) => mqttController.publishTelemetry(req, res));
 
 module.exports = routes
