@@ -1,5 +1,5 @@
 const mqttService = require("../service/MQTTService");
-const strings = require("../../res/strings");
+const { InternalServerError } = require("../middleware/CustomErrors");
 
 class MQTTController {
 
@@ -41,7 +41,7 @@ class MQTTController {
     try {
       mqttService.publishTelemetry(topic, message);
     } catch (err){
-
+      throw InternalServerError();
     }
   }
 }

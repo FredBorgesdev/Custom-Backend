@@ -33,8 +33,8 @@ class MQTTService {
       // Check if the client is connected
       if (!this.client.connected) {
         res.status(500).json({
-          message: strings.errorMessages.mqttConnectionError,
-          error: "Client is not connected!",
+          error: strings.errorMessages.mqttConnectionError,
+          message: "Client is not connected!",
         });
         reject(
           new InternalServerError(strings.errorMessages.mqttConnectionError)
@@ -45,8 +45,8 @@ class MQTTService {
       this.client.publish(topic, message, { qos: 1 }, (err) => {
         if (err) {
           res.status(500).json({
-            message: strings.errorMessages.mqttPublicationError,
-            error: err.error,
+            error: strings.errorMessages.mqttPublicationError,
+            message: err.message,
           });
           reject(
             new InternalServerError(strings.errorMessages.mqttPublicationError)

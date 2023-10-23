@@ -23,8 +23,8 @@ module.exports = async (req, res, next) => {
     next();
   } catch (err) {
     return res.status(400).json({
-      message: strings.errorMessages.mqttDataInputError,
-      error: err.error
+      error: strings.errorMessages.mqttDataInputError,
+      message: err.message
     });
   }
 };

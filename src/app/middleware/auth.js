@@ -14,8 +14,8 @@ module.exports = async (req, res, next) => {
 
     if (!authHeader) {
         return res.status(401).json({
-          message: errorMessages.authenticationError,
-          error: "Token not provided",
+          error: errorMessages.authenticationError,
+          message: "Token not provided",
         });
     }
     const [, token] = authHeader.split(' ')
@@ -25,8 +25,8 @@ module.exports = async (req, res, next) => {
         return next()
     } catch (err) {
         return res.status(401).json({ 
-          message: errorMessages.authenticationError,
-          error: 'Token invalid' 
+          error: errorMessages.authenticationError,
+          message: 'Token invalid' 
         })
     }
 
