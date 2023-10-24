@@ -25,7 +25,7 @@ class ReportController {
         req.body.customer,
         req.body.field,
         req.body.crmv,
-        req.body.supervisor
+        req.body.supervisor,
       );
 
       let temperature = "";
@@ -34,10 +34,10 @@ class ReportController {
         reqmodel.startTs,
         reqmodel.endTs,
         reqmodel.sensor,
-        reqmodel.token
+        token
       );
 
-      await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token);
+      await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, token);
 
       const reportPDF = await pdfUtils.create(temperature, reqmodel, res);
 
@@ -53,7 +53,7 @@ class ReportController {
       ];
       // Email service call
       emailService.sendEmail(recipient, subject, message, attachments);
-      
+
     } catch (error) {
       res.status(500).json({
         error: errorMessages.internalServerError,
