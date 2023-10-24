@@ -42,7 +42,7 @@ class ReportController {
       const reportPDF = await pdfUtils.create(temperature, reqmodel, res);
 
       // Email data variables
-      const recipient = req.body.recipient;
+      const recipient = req.body.email;
       const subject = emailServiceStrings.reportEmailSubject;
       const message =  emailServiceStrings.reportEmailMessage + utils.currentTime() + ".";
       const attachments = [
