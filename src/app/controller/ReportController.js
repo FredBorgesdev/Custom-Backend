@@ -13,6 +13,10 @@ class ReportController {
     res.setHeader('Content-disposition', `inline filename="${fileName}"`);
     res.setHeader('Content-type', 'application/pdf');
     try {
+      
+      const authHeader = req.headers.authorization;
+      const [, token] = authHeader.split(" ");
+
       const reqmodel = new reqModel(
         req.body.id,
         utils.addToTimestamp(req.body.startTs, "06:00:00"),
@@ -21,8 +25,7 @@ class ReportController {
         req.body.customer,
         req.body.field,
         req.body.crmv,
-        req.body.supervisor,
-        req.body.token
+        req.body.supervisor
       );
 
       let temperature = "";
@@ -31,11 +34,9 @@ class ReportController {
         reqmodel.startTs,
         reqmodel.endTs,
         reqmodel.sensor,
-        reqmodel.token,
-        res
+        reqmodel.token
       );
 
-      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token);
       await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token);
 
       const reportPDF = await pdfUtils.create(temperature, reqmodel, res);
@@ -50,9 +51,9 @@ class ReportController {
           content: reportPDF,
         },
       ];
-
       // Email service call
       emailService.sendEmail(recipient, subject, message, attachments);
+      
     } catch (error) {
       res.status(500).json({
         error: errorMessages.internalServerError,
