@@ -12,7 +12,7 @@ class MQTTController {
     let message = "[";
     for (let i = 0; i < payloadData.length; i++) {
       if (payloadData[i].inputType !== "" || payloadData[i].inputData !== "") {
-        message += `{"dataType": "${payloadData[i].inputType}", "value": "${payloadData[i].inputData}", "unit": "${payloadData[i].inputUnit}"}`;
+        message += `{"dataType": "${payloadData[i].dataType}", "value": "${payloadData[i].value}", "unit": "${payloadData[i].unit}"}`;
         if (i !== payloadData.length - 1) {
           message += ",";
         }
