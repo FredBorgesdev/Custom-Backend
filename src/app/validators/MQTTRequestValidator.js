@@ -6,8 +6,9 @@ module.exports = async (req, res, next) => {
     const payload = req.body;
 
     const messageSchema = yup.object().shape({
-      inputType: yup.string().required(),
-      inputData: yup.string().required(),
+      dataType: yup.string().required(),
+      value: yup.string().required(),
+      unit: yup.string().required()
     });
 
     const schema = yup.object().shape({
