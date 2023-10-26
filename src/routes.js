@@ -14,11 +14,14 @@ const mqttValidator = require('./app/validators/MQTTRequestValidator')
 
 routes.get('/', (req, res) => res.status(200).json('working!'))
 
-routes.post(REPORT.GENERATE, reportValidator, (req, res) => reportController.report(req, res))
+routes.post(REPORT.GENERATE, reportValidator, 
+    (req, res) => reportController.report(req, res))
 
-routes.post(PROTOTYPE.PAYLOAD, prototypeValidator, (req, res) => prototypeController.getData(req, res))
+routes.post(PROTOTYPE.PAYLOAD, prototypeValidator, 
+    (req, res) => prototypeController.getData(req, res))
 
-routes.post(MQTT_URL, mqttValidator, (req, res) => mqttController.publishTelemetry(req, res))
+routes.post(MQTT_URL, mqttValidator, 
+    (req, res) => mqttController.publishTelemetry(req, res))
 
 
 module.exports = routes
