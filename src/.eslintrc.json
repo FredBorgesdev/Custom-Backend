@@ -1,0 +1,27 @@
+{
+    "env": {
+        "node": true,
+        "commonjs": true,
+        "es2021": true
+    },
+    "extends": [
+        "google"
+    ],
+    "parserOptions": {
+        "ecmaVersion": "latest"
+    },
+    "rules": {
+        "camelcase":"error",
+        "no-duplicate-imports":"error",
+        "sort-imports":"error",
+        "indent":"error",
+        "require-jsdoc":"off",
+        "no-multiple-empty-lines":"error",
+        "semi":["error","never"],
+        "require-await":"error",
+        "operator-linebreak":"error",
+        "comma-style":"warn",
+        "linebreak-style":"off"
+    },
+    "ignorePatterns":["./node_modules","./pdf-generator"]
+}

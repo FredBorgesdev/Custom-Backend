@@ -1,5 +1,5 @@
-const routes = require('./routes');
-const express = require('express');
+const routes = require('./routes')
+const express = require('express')
 const cors = require('cors')
 const { BASE_API } = require('./urls')
 const logger = require('./app/middleware/logs')
@@ -11,20 +11,20 @@ class App {
     this.server.use(cors({
       origin: '*',
       methods: ['GET', 'POST'],
-      headers: ['X-Authorization', 'Content-Type']
+      headers: ['X-Authorization', 'Content-Type'],
     }))
     this.middlewares()
     this.routes()
   }
   middlewares() {
-    this.server.use(express.json());
+    this.server.use(express.json())
     this.server.use(logger)
     this.server.use(auth)
   }
 
   routes() {
     this.server.set('base_url', BASE_API)
-    this.server.use(BASE_API, routes);
+    this.server.use(BASE_API, routes)
   }
 }
-module.exports = new App().server;
+module.exports = new App().server
