@@ -1,6 +1,6 @@
 const Route = require('express').Router
 const routes = new Route
-const { REPORT, PROTOTYPE, MQTT_URL } = require('./urls')
+const {REPORT, PROTOTYPE, MQTT_URL} = require('./urls')
 
 const reportController = require('./app/controller/ReportController')
 
@@ -14,13 +14,13 @@ const mqttValidator = require('./app/validators/MQTTRequestValidator')
 
 routes.get('/', (req, res) => res.status(200).json('working!'))
 
-routes.post(REPORT.GENERATE, reportValidator, 
+routes.post(REPORT.GENERATE, reportValidator,
     (req, res) => reportController.report(req, res))
 
-routes.post(PROTOTYPE.PAYLOAD, prototypeValidator, 
+routes.post(PROTOTYPE.PAYLOAD, prototypeValidator,
     (req, res) => prototypeController.getData(req, res))
 
-routes.post(MQTT_URL, mqttValidator, 
+routes.post(MQTT_URL, mqttValidator,
     (req, res) => mqttController.publishTelemetry(req, res))
 
 

@@ -1,7 +1,7 @@
 const routes = require('./routes')
 const express = require('express')
 const cors = require('cors')
-const { BASE_API } = require('./urls')
+const {BASE_API} = require('./urls')
 const logger = require('./app/middleware/logs')
 const auth = require('./app/middleware/auth')
 

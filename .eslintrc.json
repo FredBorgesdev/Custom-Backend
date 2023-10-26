@@ -23,5 +23,5 @@
         "comma-style":"warn",
         "linebreak-style":"off"
     },
-    "ignorePatterns":["./node_modules","./pdf-generator"]
+    "ignorePatterns":["./node_modules","./res/strings.js","./config/configs.js"]
 }

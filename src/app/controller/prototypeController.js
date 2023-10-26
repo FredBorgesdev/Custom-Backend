@@ -1,11 +1,11 @@
 class PrototypeController {
   async getData(req, res) {
     res.sendStatus(200)
-    return  await Promise.resolve('data')
+    return await Promise.resolve('data')
   }
 
   async postData(req, res) {
-    return  await Promise.resolve(data + 'more data')
+    return await Promise.resolve(data + 'more data')
   }
 
   async getAll() {

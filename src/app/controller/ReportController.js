@@ -25,8 +25,10 @@ class ReportController {
 
       let temperature = ''
 
-      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token)
-      await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, reqmodel.token)
+      temperature = await service.fetchTemperature(reqmodel.id, reqmodel.startTs,
+          reqmodel.endTs, reqmodel.sensor, reqmodel.token)
+      await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs,
+          reqmodel.sensor, reqmodel.token)
       await pdfUtils.create(temperature, reqmodel, res)
     } catch (error) {
       res.status(error.status).json(error.message)
