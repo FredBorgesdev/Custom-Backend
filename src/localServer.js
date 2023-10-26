@@ -1,9 +1,7 @@
-const app = require("./app.js")
-const https = require("https")
-const { BASE_PORT, BASE_URL } = require("./urls")
-const fs = require('fs')
+const app = require('./app.js')
+const {BASE_PORT} = require('./urls')
 
 
-app.listen(BASE_PORT,()=>{
-  console.log("running on:", BASE_PORT)
+app.listen(BASE_PORT, ()=>{
+  console.log('running on:', BASE_PORT)
 })
