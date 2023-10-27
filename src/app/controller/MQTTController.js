@@ -46,4 +46,4 @@ class MQTTController {
   }
 }
 
-module.exports = new MQTTController();
+module.exports = new MQTTController()
