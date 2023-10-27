@@ -26,6 +26,7 @@ class ReportController {
         req.body.field,
         req.body.crmv,
         req.body.supervisor,
+        token
       );
 
       let temperature = "";
@@ -42,8 +43,6 @@ class ReportController {
       const reportPDF = await pdfUtils.create(temperature, reqmodel, res);
 
       // Email data variables
-      const recipient = req.body.email;
-      const subject = emailServiceStrings.reportEmailSubject;
       const message =  emailServiceStrings.reportEmailMessage + utils.currentTime() + ".";
       const attachments = [
         {
@@ -52,12 +51,16 @@ class ReportController {
         },
       ];
       // Email service call
-      emailService.sendEmail(recipient, subject, message, attachments);
+      emailService.sendEmail(
+        req.body.email,
+        emailServiceStrings.reportEmailSubject,
+        message,
+        attachments
+      );
 
     } catch (error) {
       res.status(500).json({
-        error: errorMessages.internalServerError,
-        message: error.message,
+        error: errorMessages.internalServerError
       });
     }
   }

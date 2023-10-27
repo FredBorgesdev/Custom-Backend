@@ -13,10 +13,7 @@ module.exports = async (req, res, next) => {
     const authHeader = req.headers.authorization
 
     if (!authHeader) {
-        return res.status(401).json({
-          error: errorMessages.authenticationError,
-          message: "Token not provided",
-        });
+        return res.status(401).json({error: errorMessages.authenticationError});
     }
     const [, token] = authHeader.split(' ')
 
@@ -24,10 +21,7 @@ module.exports = async (req, res, next) => {
         const decoded = await promisify(jwt.verify)(token, Buffer.from(PRIVATE_KEY, "base64").toString('utf-8'))
         return next()
     } catch (err) {
-        return res.status(401).json({ 
-          error: errorMessages.authenticationError,
-          message: 'Token invalid' 
-        })
+        return res.status(401).json({error: errorMessages.authenticationError})
     }
 
 }

@@ -8,7 +8,7 @@ module.exports = async (req, res, next) => {
     const messageSchema = yup.object().shape({
       dataType: yup.string().required(),
       value: yup.string().required(),
-      unit: yup.string().required()
+      unit: yup.string().optional()
     });
 
     const schema = yup.object().shape({
@@ -24,7 +24,7 @@ module.exports = async (req, res, next) => {
   } catch (err) {
     return res.status(400).json({
       error: errorMessages.mqttDataInputError,
-      message: err.message
+      message: err.errors
     });
   }
 };

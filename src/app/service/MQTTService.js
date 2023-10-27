@@ -1,5 +1,6 @@
 const mqtt = require("mqtt");
 const strings = require("../../res/strings");
+const configs = require("../../config/configs");
 const { InternalServerError } = require("../middleware/CustomErrors");
 
 class MQTTService {
@@ -9,8 +10,8 @@ class MQTTService {
 
     // Client instance (handler)
     this.client = mqtt.connect(this.brokerUrl, {
-      username: "iotewapi",
-      password: "Iotew@2021",
+      username: configs.MQTT_SERVICE_USER,
+      password: configs.MQTT_SERVICE_PASSWORD
     });
 
     try {

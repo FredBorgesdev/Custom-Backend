@@ -1,12 +1,13 @@
 const nodemailer = require("nodemailer");
+const configs = require("../../config/configs");
 
 class EmailService {
   constructor() {
     // SMTP data variables
-    this.service = "email-ssl.com.br";
-    this.port = 465;
-    this.username = "seuiotew@iotew.com.br";
-    this.password = "Iotew@2021";
+    this.service = configs.EMAIL_SERVICE_ADDRESS;
+    this.port = configs.EMAIL_SERVICE_PORT;
+    this.username = configs.EMAIL_SERVICE_USER;
+    this.password = configs.EMAIL_SERVICE_PASSWORD;
 
     // SMTP transporter object
     this.transporter = nodemailer.createTransport({
