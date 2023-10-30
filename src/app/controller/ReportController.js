@@ -2,7 +2,7 @@ const utils = require("../../utils");
 const { emailServiceStrings } = require("../../res/strings")
 const pdfUtils = require("../pdf_create");
 const service = require('../service/ReportService');
-const emailService = require("../service/EmailService");
+const mailer = require("../Mailer");
 const reqModel = require("../models/ReportRequest");
 const { errorMessages } = require("../../res/strings");
 
@@ -50,8 +50,8 @@ class ReportController {
           content: reportPDF,
         },
       ];
-      // Email service call
-      emailService.sendEmail(
+      // Mailer call
+      mailer.sendEmail(
         req.body.email,
         emailServiceStrings.reportEmailSubject,
         message,

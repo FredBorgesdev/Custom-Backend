@@ -1,7 +1,7 @@
 const nodemailer = require("nodemailer");
-const configs = require("../../config/configs");
+const configs = require("../config/configs");
 
-class EmailService {
+class Mailer {
   constructor() {
     // SMTP data variables
     this.service = configs.EMAIL_SERVICE_ADDRESS;
@@ -36,4 +36,4 @@ class EmailService {
   }
 }
 
-module.exports = new EmailService();
+module.exports = new Mailer();
