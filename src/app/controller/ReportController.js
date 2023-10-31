@@ -13,7 +13,7 @@ class ReportController {
     res.setHeader('Content-disposition', `inline filename="${fileName}"`);
     res.setHeader('Content-type', 'application/pdf');
     try {
-      
+
       const authHeader = req.headers.authorization;
       const [, token] = authHeader.split(" ");
 
@@ -42,22 +42,24 @@ class ReportController {
 
       const reportPDF = await pdfUtils.create(temperature, reqmodel, res);
 
-      // Email data variables
-      const message =  emailServiceStrings.reportEmailMessage + utils.currentTime() + ".";
-      const attachments = [
-        {
-          filename: fileName,
-          content: reportPDF,
-        },
-      ];
-      // Mailer call
-      mailer.sendEmail(
-        req.body.email,
-        emailServiceStrings.reportEmailSubject,
-        message,
-        attachments
-      );
+      if (req.body.email) {
+        // Email data variables
+        const message = emailServiceStrings.reportEmailMessage + utils.currentTime() + ".";
+        const attachments = [
+          {
+            filename: fileName,
+            content: reportPDF,
+          },
+        ];
 
+        // Mailer call
+        mailer.sendEmail(
+          req.body.email,
+          emailServiceStrings.reportEmailSubject,
+          message,
+          attachments
+        )
+      }
     } catch (error) {
       res.status(500).json({
         error: errorMessages.internalServerError
