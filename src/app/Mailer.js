@@ -23,7 +23,7 @@ class Mailer {
 
   async sendEmail(recipient, subject, message, attachments) {
     try {
-      await this.transporter.sendMail({
+      return await this.transporter.sendMail({
         from: this.username,
         to: recipient,
         subject: subject,
