@@ -1,28 +1,32 @@
-const routes = require('./routes');
-const express = require('express');
+const routes = require('./routes')
+const express = require('express')
 const cors = require('cors')
-const { BASE_API } = require('./urls')
-const { setupTokenMiddleware } = require('./app/middleware/auth'); // Importa as funções do arquivo auth.js
+const {BASE_API} = require('./urls')
+const logger = require('./app/middleware/logs')
+const auth = require('./app/middleware/auth')
 
 class App {
   constructor() {
     this.server = express()
-    this.server.use(cors({
-      origin: '*',
-      methods: ['GET', 'POST'],
-      headers: ['X-Authorization', 'Content-Type']
-    }))
+    this.server.use(
+      cors({
+        origin: "*",
+        methods: ["GET", "POST"],
+        headers: ["Authorization", "Content-Type"],
+      })
+    );
     this.middlewares()
     this.routes()
   }
   middlewares() {
-    this.server.use(express.json());
-    //this.server.use(setupTokenMiddleware()); // Usa o middleware de token
+    this.server.use(express.json())
+    this.server.use(logger)
+    this.server.use(auth)
   }
 
   routes() {
     this.server.set('base_url', BASE_API)
-    this.server.use(BASE_API, routes);
+    this.server.use(BASE_API, routes)
   }
 }
-module.exports = new App().server;
+module.exports = new App().server

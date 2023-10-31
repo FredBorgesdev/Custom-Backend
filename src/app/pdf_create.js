@@ -1,33 +1,51 @@
-const pdf = require('pdfkit')
-const { temperatureDate, timeStampConverter, timeStampConverterInverso } = require('../utils')
-const { emptyMessages } = require("../res/strings")
-const { sizes } = require("../res/values")
+const pdf = require('pdfkit');
+const { temperatureDate, timeStampConverter, timeStampConverterInverso } = require('../utils');
+const { emptyMessages } = require("../res/strings");
+const { sizes } = require("../res/values");
 
 async function create(data, infos, res) {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new pdf({ size: "A4" });
+      const buffers = [];
 
-  const doc = new pdf({ size: 'A4', bufferPages: true })
+      doc.on("data", (buffer) => {
+        buffers.push(buffer);
+        // Pipe the data directly to the response (res) if provided
+        if (res) {
+          res.write(buffer);
+        }
+      });
 
+      doc.on("end", () => {
+        const pdfBuffer = Buffer.concat(buffers);
+        // End the response (res) if provided
+        if (res) {
+          res.end();
+        }
+        resolve(pdfBuffer);
+      });
 
-  doc.pipe(res)
-  let firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
-  let lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
+      const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10);
+      const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10);
+      const finalData = temperatureDate(
+        data,
+        timeStampConverter(infos.startTs).slice(0, 10),
+        timeStampConverter(infos.endTs).slice(0, 10)
+      );
+      const period = `${firstDate} a ${lastDate}`;
 
-  const finalData = temperatureDate(data, timeStampConverter(infos.startTs).slice(0, 10),
-    timeStampConverter(infos.endTs).slice(0, 10))
-  const period = (firstDate + " a " + lastDate)
+      doc.font("Times-Roman");
+      createHeader(doc, infos, period);
+      createTable(finalData, doc);
 
-  doc.font('Times-Roman')
-
-  createHeader(doc, infos, period)
-
-  createTable(finalData, doc, false)
-
-  createPageFooter(doc)
-  doc.end()
-  // updatePageNumbers(doc, totalPages);
-
-  res.status(200)
-  return doc
+      createPageFooter(doc);
+      doc.end();
+      res.status(200);
+    } catch (error) {
+      reject(error);
+    }
+  });
 }
 
 function createTable(data, doc) {
@@ -45,10 +63,9 @@ function createTable(data, doc) {
   let aux = false
 
 
-
   Object.keys(data).forEach((item, index) => {
-
-    let startY = (index > 29) ? (145 + sizes.cell.height * (handler + 1)) : (150 + sizes.cell.height * (index + 1))
+    const startY = (index > 29) ? (145 + sizes.cell.height * (handler + 1)) :
+      (150 + sizes.cell.height * (index + 1))
 
     if (index > 29) handler++
 
@@ -56,64 +73,73 @@ function createTable(data, doc) {
     const day = data[item]
     lineCount++
 
-    doc.rect(sizes.margin.X, startY, sizes.cell.width, sizes.cell.height).stroke()
-    doc.rect(morningXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
-    doc.rect(lateXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
-    doc.rect(nightXStart, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
-    doc.rect(morningXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
-    doc.rect(lateXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
-    doc.rect(nightXStart, startY, sizes.divX.cellSize / 2, sizes.cell.height).stroke()
-    doc.rect(nightXStart + sizes.divX.cellSize, startY, sizes.divX.cellSize, sizes.cell.height).stroke()
+    doc.rect(sizes.margin.X, startY,
+        sizes.cell.width, sizes.cell.height).stroke()
+    doc.rect(morningXStart, startY,
+        sizes.divX.cellSize, sizes.cell.height).stroke()
+    doc.rect(lateXStart, startY,
+        sizes.divX.cellSize, sizes.cell.height).stroke()
+    doc.rect(nightXStart, startY,
+        sizes.divX.cellSize, sizes.cell.height).stroke()
+    doc.rect(morningXStart, startY,
+        sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+    doc.rect(lateXStart, startY,
+        sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+    doc.rect(nightXStart, startY,
+        sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+    doc.rect(nightXStart + sizes.divX.cellSize, startY,
+        sizes.divX.cellSize, sizes.cell.height).stroke()
 
     doc.text(item.slice(0, 5), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base)
 
     if (day.morning) {
-      if (day.morning.ts === "SM")
+      if (day.morning.ts === 'SM') {
         doc.text(day.morning.ts, morningXStart + sizes.margin.base, startY + sizes.margin.base)
-      else
+      } else {
         doc.text(day.morning.ts.slice(11, 20), morningXStart + sizes.margin.base, startY + sizes.margin.base)
+      }
       doc.text(day.morning.value, morningXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
 
     if (day.afternoon) {
-      if (day.afternoon.ts === "SM")
+      if (day.afternoon.ts === 'SM') {
         doc.text(day.afternoon.ts, lateXStart + sizes.margin.base, startY + sizes.margin.base)
-      else
+      } else {
         doc.text(day.afternoon.ts.slice(11, 20), lateXStart + sizes.margin.base, startY + sizes.margin.base)
+      }
       doc.text(day.afternoon.value, lateXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
 
     if (day.evening) {
-      if (day.evening.ts === "SM")
+      if (day.evening.ts === 'SM') {
         doc.text(day.evening.ts, nightXStart + sizes.margin.base, startY + sizes.margin.base)
-      else
+      } else {
         doc.text(day.evening.ts.slice(11, 20), nightXStart + sizes.margin.base, startY + sizes.margin.base)
+      }
       doc.text(day.evening.value, nightXStart + sizes.divX.cellSize / 2 + sizes.margin.base, startY + sizes.margin.base)
     }
-    if (day.morning && day.morning.ts.startsWith("SM")) {
+    if (day.morning && day.morning.ts.startsWith('SM')) {
       foundSM = true
     }
 
-    if (day.afternoon && day.afternoon.ts.startsWith("SM")) {
+    if (day.afternoon && day.afternoon.ts.startsWith('SM')) {
       foundSM = true
     }
 
-    if (day.evening && day.evening.ts.startsWith("SM")) {
+    if (day.evening && day.evening.ts.startsWith('SM')) {
       foundSM = true
     }
-    if (index === Object.keys(data).length - 1 && (day.morning.value.endsWith("**") || day.afternoon.value.endsWith("**") || day.evening.value.endsWith("**"))) {
-      todayEmpty = true;
+    if (index === Object.keys(data).length - 1 && (day.morning.value.endsWith('**') || day.afternoon.value.endsWith('**') || day.evening.value.endsWith('**'))) {
+      todayEmpty = true
     }
     if (lineCount > 29 && aux === false) {
       aux = true
       doc.addPage()
     }
-
   })
 
   if (foundSM) {
     doc.text(emptyMessages.smStatusCaption, sizes.margin.X, endTableY + sizes.margin.word)
-
   }
   if (foundSM || todayEmpty) {
     doc.fontSize(sizes.font.font11)
@@ -124,7 +150,6 @@ function createTable(data, doc) {
     doc.moveDown()
     doc.text(emptyMessages.currentRequired, sizes.margin.X)
   }
-
 }
 
 function tableHeader(doc) {
@@ -176,12 +201,11 @@ function tableHeader(doc) {
 
   doc.rect(nightXStart + sizes.divX.cellSize, sizes.divY.cellSize, sizes.divX.cellSize, sizes.cell.height * 2).stroke()
 
-  doc.text('Rubrica', nightXStart + sizes.divX.cellSize + sizes.margin.base, sizes.divY.cellSize + sizes.margin.base, { lineBreak: false })
+  doc.text('Rubrica', nightXStart + sizes.divX.cellSize + sizes.margin.base, sizes.divY.cellSize + sizes.margin.base, {lineBreak: false})
 
-  doc.text('Observações', nightXStart + sizes.divX.cellSize * 2 + sizes.margin.base, sizes.divY.cellSize + sizes.margin.base, { lineBreak: false })
+  doc.text('Observações', nightXStart + sizes.divX.cellSize * 2 + sizes.margin.base, sizes.divY.cellSize + sizes.margin.base, {lineBreak: false})
 }
 function createHeader(doc, infos, period) {
-
   doc.font('Times-Bold')
   doc.fontSize(sizes.font.font9)
 
@@ -209,28 +233,27 @@ function createHeader(doc, infos, period) {
   doc.text(infos.supervisor, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base * 2)
   doc.text(period, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
   doc.text(infos.field, sizes.margin.X + sizes.divX.px200 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y)
-
 }
 
 function createPageFooter(doc) {
-  let pages = doc.bufferedPageRange();
+  const pages = doc.bufferedPageRange()
   for (let i = 0; i < pages.count; i++) {
-    doc.switchToPage(i);
+    doc.switchToPage(i)
 
-    //Footer: Add page number
-    let oldBottomMargin = doc.page.margins.bottom;
+    // Footer: Add page number
+    const oldBottomMargin = doc.page.margins.bottom
     doc.page.margins.bottom = 0
     doc
-      .text(
-        `Pagina ${i + 1} de ${pages.count}`,
-        0,
-        doc.page.height - (oldBottomMargin / 2),
-        { align: 'right' }
-      );
+        .text(
+            `Pagina ${i + 1} de ${pages.count}`,
+            0,
+            doc.page.height - (oldBottomMargin / 2),
+            {align: 'right'},
+        )
     doc.page.margins.bottom = oldBottomMargin
   }
 }
 
 module.exports = {
-  create
+  create,
 }
