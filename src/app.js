@@ -4,6 +4,7 @@ const cors = require('cors')
 const {BASE_API} = require('./urls')
 const logger = require('./app/middleware/logs')
 const auth = require('./app/middleware/auth')
+require('./database')
 
 class App {
   constructor() {
