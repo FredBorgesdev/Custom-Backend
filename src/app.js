@@ -9,11 +9,13 @@ require('./database')
 class App {
   constructor() {
     this.server = express()
-    this.server.use(cors({
-      origin: '*',
-      methods: ['GET', 'POST'],
-      headers: ['X-Authorization', 'Content-Type'],
-    }))
+    this.server.use(
+      cors({
+        origin: "*",
+        methods: ["GET", "POST"],
+        headers: ["Authorization", "Content-Type"],
+      })
+    );
     this.middlewares()
     this.routes()
   }
