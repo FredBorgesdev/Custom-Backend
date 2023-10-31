@@ -1,12 +1,13 @@
 /* eslint-disable max-len */
 module.exports = {
   errorMessages: {
-    notFound: 'Página não encontrada.',
-    internalServerError: 'Ocorreu um erro interno do servidor.',
-    mqttDataInputError: 'Dados não estão corretamente definidos!',
-    mqttConnectionError: 'O client MQTT não está conectado!',
-    mqttPublicationError: 'Falha ao publicar dados!',
-    mqttDeviceError: 'Dispositivo não está vinculado à mensagem.',
+    notFound: "Página não encontrada.",
+    internalServerError: "Ocorreu um erro interno do servidor.",
+    mqttDataInputError: "Dados não estão corretamente definidos.",
+    mqttConnectionError: "O client MQTT não está conectado.",
+    mqttPublicationError: "Falha ao publicar dados.",
+    mqttDeviceError: "Dispositivo não está vinculado à mensagem.",
+    authenticationError: "Falha ao autenticar usuário."
   },
   emptyMessages: {
     smStatusCaption: 'SM: Sem medição encontrada no período',
@@ -19,9 +20,13 @@ module.exports = {
     mqttPublicationSuccess: 'Dados publicados com sucesso!',
     mqttConnectionSuccess: 'Conectado ao broker MQTT.',
   },
-  reportService: {
-    name: 'Follow Up Report',
-    type: 'Follow Up Report',
-    severityMinor: 'MINOR',
+  emailServiceStrings: {
+    reportEmailSubject: "Iotew - Novo relatório de auditoria",
+    reportEmailMessage: `Está anexo abaixo o relatório de auditoria solicitado em:`
   },
+  reportService:{
+    name: "Follow Up Report",
+    type: "Follow Up Report",
+    severityMinor: "MINOR"
+  }
 }

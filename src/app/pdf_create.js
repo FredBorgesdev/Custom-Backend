@@ -1,33 +1,51 @@
-const pdf = require('pdfkit')
-const {temperatureDate, timeStampConverter,
-  timeStampConverterInverso} = require('../utils')
-const {emptyMessages} = require('../res/strings')
-const {sizes} = require('../res/values')
+const pdf = require('pdfkit');
+const { temperatureDate, timeStampConverter, timeStampConverterInverso } = require('../utils');
+const { emptyMessages } = require("../res/strings");
+const { sizes } = require("../res/values");
 
-function create(data, infos, res) {
-  const doc = new pdf({size: 'A4', bufferPages: true})
+async function create(data, infos, res) {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new pdf({ size: "A4" });
+      const buffers = [];
 
-  doc.pipe(res)
-  const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
-  const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
+      doc.on("data", (buffer) => {
+        buffers.push(buffer);
+        // Pipe the data directly to the response (res) if provided
+        if (res) {
+          res.write(buffer);
+        }
+      });
 
-  const finalData = temperatureDate(data, timeStampConverter(infos.startTs)
-      .slice(0, 10), timeStampConverter(infos.endTs).slice(0, 10))
+      doc.on("end", () => {
+        const pdfBuffer = Buffer.concat(buffers);
+        // End the response (res) if provided
+        if (res) {
+          res.end();
+        }
+        resolve(pdfBuffer);
+      });
 
-  const period = (firstDate + ' a ' + lastDate)
+      const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10);
+      const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10);
+      const finalData = temperatureDate(
+        data,
+        timeStampConverter(infos.startTs).slice(0, 10),
+        timeStampConverter(infos.endTs).slice(0, 10)
+      );
+      const period = `${firstDate} a ${lastDate}`;
 
-  doc.font('Times-Roman')
+      doc.font("Times-Roman");
+      createHeader(doc, infos, period);
+      createTable(finalData, doc);
 
-  createHeader(doc, infos, period)
-
-  createTable(finalData, doc, false)
-
-  createPageFooter(doc)
-  doc.end()
-  // updatePageNumbers(doc, totalPages)
-
-  res.status(200)
-  return doc
+      createPageFooter(doc);
+      doc.end();
+      res.status(200);
+    } catch (error) {
+      reject(error);
+    }
+  });
 }
 
 function createTable(data, doc) {
