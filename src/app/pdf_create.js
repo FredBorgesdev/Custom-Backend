@@ -1,11 +1,12 @@
 const Pdf = require('pdfkit')
-const {temperatureDate, timeStampConverter,
-  timeStampConverterInverso} = require('../utils')
-const {emptyMessages} = require('../res/strings')
-const {sizes} = require('../res/values')
+const { temperatureDate, timeStampConverter,
+  timeStampConverterInverso } = require('../utils')
+const { emptyMessages } = require('../res/strings')
+const { sizes } = require('../res/values')
 
 function create(data, infos, res) {
-  const doc = new Pdf({size: 'A4', bufferPages: true})
+  try {
+    const doc = new Pdf({ size: 'A4', bufferPages: true })
 
     doc.pipe(res)
 
@@ -113,9 +114,9 @@ function createTable(data, doc) {
       foundSM = true
     }
     if (index === Object.keys(data).length - 1 &&
-    (day.morning.value.endsWith('**') ||
-    day.afternoon.value.endsWith('**') ||
-    day.evening.value.endsWith('**'))) {
+      (day.morning.value.endsWith('**') ||
+        day.afternoon.value.endsWith('**') ||
+        day.evening.value.endsWith('**'))) {
       todayEmpty = true
     }
     if (lineCount > 29 && aux === false) {
