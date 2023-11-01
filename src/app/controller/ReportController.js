@@ -4,7 +4,7 @@ const pdfUtils = require("../pdf_create");
 const service = require('../service/ReportService');
 const mailer = require("../Mailer");
 const reqModel = require("../models/ReportRequest");
-const { errorMessages } = require("../../res/strings");
+const { successMessages } = require("../../res/strings");
 
 class ReportController {
   async report(req, res) {
@@ -29,15 +29,15 @@ class ReportController {
         token
       );
 
-      let temperature = "";
+      let temperature = "";      
       temperature = await service.fetchTemperature(
-        reqmodel.id,
-        reqmodel.startTs,
-        reqmodel.endTs,
-        reqmodel.sensor,
-        token
+      reqmodel.id,
+      reqmodel.startTs,
+      reqmodel.endTs,
+      reqmodel.sensor,
+      token
       );
-
+      
       await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs, reqmodel.sensor, token);
 
       const reportPDF = await pdfUtils.create(temperature, reqmodel, res);
@@ -58,11 +58,11 @@ class ReportController {
           emailServiceStrings.reportEmailSubject,
           message,
           attachments
-        )
+        );
       }
     } catch (error) {
-      res.status(500).json({
-        error: errorMessages.internalServerError
+      res.status(error.status).json({
+        error: error.message
       });
     }
   }
