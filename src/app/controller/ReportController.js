@@ -5,19 +5,17 @@ const ReqModel = require('../models/ReportRequest')
 
 class ReportController {
   async report(req, res) {
-    const fileName = "report_" + utils.currentTime().replace(/\//g, "-") + ".pdf";
+    const fileName = 'report_' + utils.currentTime().replace(/\//g, '-') +'.pdf'
 
-    res.setHeader('Content-disposition', `inline filename="${fileName}"`);
-    res.setHeader('Content-type', 'application/pdf');
+    res.setHeader('Content-disposition', `inline filename="${fileName}"`)
+    res.setHeader('Content-type', 'application/pdf')
     try {
-
-      const authHeader = req.headers.authorization;
-      const [, token] = authHeader.split(" ");
+      const authHeader = req.headers.authorization
+      const [, token] = authHeader.split(' ')
 
       const reqmodel = new ReqModel(req.body.id,
           utils.addToTimestamp(req.body.startTs, '06:00:00'),
           utils.addToTimestamp(req.body.endTs, '23:59:59'),
-          req.body.sensor,
           req.body.customer,
           req.body.field,
           req.body.crmv,
@@ -32,9 +30,6 @@ class ReportController {
           reqmodel.sensor, reqmodel.token)
       await pdfUtils.create(data, reqmodel, res)
     } catch (error) {
-      res.status(500).json({
-        error: errorMessages.internalServerError
-      });
     }
   }
 }

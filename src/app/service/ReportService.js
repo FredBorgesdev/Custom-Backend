@@ -3,7 +3,8 @@ const Temperature = require('../models/Temperature.js')
 const {REPORT_SERVICE} = require('../../urls.js')
 const {reportService} = require('../../res/strings.js')
 const validator = require('../validators/ReportResponseValidate.js')
-const {NoContentError, InternalServerError, UnidentifiedError} = require('../middleware/CustomErrors.js')
+const {NoContentError, InternalServerError,
+  UnidentifiedError} = require('../middleware/CustomErrors.js')
 
 
 class ReportService {
@@ -14,14 +15,16 @@ class ReportService {
         'startTs': startTs,
         'endTs': endTs,
       })
-      const url = REPORT_SERVICE.TELEMETRY + id + REPORT_SERVICE.VALUE_TS + query + '&limit=9000&orderBy=ASC'
+      const url = REPORT_SERVICE.TELEMETRY + id +
+        REPORT_SERVICE.VALUE_TS + query + '&limit=9000&orderBy=ASC'
       const response = await fetchCustom(url, token, {}, 'GET')
       if (response.ok) {
         const data = await response.json()
         const result = await validator(data)
 
         if (result.valid.valueOf()) {
-          const temp = data[sensor].map((item) => new Temperature(item.ts, item.value))
+          const temp = data[sensor].map((item) =>
+            new Temperature(item.ts, item.value))
           return temp
         } else {
           throw new NoContentError(result.errors)
@@ -62,7 +65,8 @@ class ReportService {
         },
         body: JSON.stringify(body),
       }
-      const response = await fetchCustom(REPORT_SERVICE.ALARM, token, options, 'POST')
+      const response = await fetchCustom(REPORT_SERVICE.ALARM,
+          token, options, 'POST')
 
       if (!response.ok) {
         throw new UnidentifiedError(response.status, response.statusText)
