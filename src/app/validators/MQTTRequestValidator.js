@@ -1,5 +1,5 @@
-const { errorMessages } = require("../../res/strings");
-const yup = require("yup");
+const {errorMessages} = require('../../res/strings')
+const yup = require('yup')
 
 module.exports = async (req, res, next) => {
   try {
@@ -8,8 +8,8 @@ module.exports = async (req, res, next) => {
     const messageSchema = yup.object().shape({
       dataType: yup.string().required(),
       value: yup.string().required(),
-      unit: yup.string().optional()
-    });
+      unit: yup.string().optional(),
+    })
 
     const schema = yup.object().shape({
       device: yup.string().required(),
@@ -24,7 +24,7 @@ module.exports = async (req, res, next) => {
   } catch (err) {
     return res.status(400).json({
       error: errorMessages.mqttDataInputError,
-      message: err.errors
-    });
+      message: err.errors,
+    })
   }
 }

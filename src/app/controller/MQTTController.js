@@ -1,47 +1,46 @@
-const mqttService = require("../service/MQTTService");
-const { InternalServerError } = require("../middleware/CustomErrors");
+const mqttService = require('../service/MQTTService')
+const {InternalServerError} = require('../middleware/CustomErrors')
 
 class MQTTController {
-
-  createMessage(req){
+  createMessage(req) {
     // Data variables
-    const payload = req.body;
-    const payloadData = payload.payloadData;
+    const payload = req.body
+    const payloadData = payload.payloadData
 
     // System message (payload)
-    let message = "[";
+    let message = '['
     for (let i = 0; i < payloadData.length; i++) {
-      if (payloadData[i].inputType !== "" || payloadData[i].inputData !== "") {
-        message += `{"dataType": "${payloadData[i].dataType}", "value": "${payloadData[i].value}", "unit": "${payloadData[i].unit}"}`;
+      if (payloadData[i].inputType !== '' || payloadData[i].inputData !== '') {
+        message += `{"dataType": "${payloadData[i].dataType}", "value": "${payloadData[i].value}", "unit": "${payloadData[i].unit}"}`
         if (i !== payloadData.length - 1) {
-          message += ",";
+          message += ','
         }
       }
     }
-    message += "]";
+    message += ']'
 
-    return message;
+    return message
   }
 
-  createTopic(req){
-    // Data variables    
-    const payload = req.body;
-    const payloadDevice = payload.device;
+  createTopic(req) {
+    // Data variables
+    const payload = req.body
+    const payloadDevice = payload.device
 
     // Custom "system" telemetric topic
-    const telemetryTopic = `itw/${payloadDevice}/system`;
+    const telemetryTopic = `itw/${payloadDevice}/system`
 
-    return telemetryTopic;
+    return telemetryTopic
   }
 
   async publishTelemetry(req, res) {
-    const topic = this.createTopic(req);
-    const message = this.createMessage(req);
+    const topic = this.createTopic(req)
+    const message = this.createMessage(req)
 
     try {
-      mqttService.publishTelemetry(topic, message, res);
-    } catch (err){
-      throw InternalServerError();
+      mqttService.publishTelemetry(topic, message, res)
+    } catch (err) {
+      throw InternalServerError()
     }
   }
 }

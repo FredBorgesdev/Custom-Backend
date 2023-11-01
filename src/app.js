@@ -4,23 +4,25 @@ const cors = require('cors')
 const {BASE_API} = require('./urls')
 const logger = require('./app/middleware/logs')
 const auth = require('./app/middleware/auth')
+require('./database')
 
 class App {
   constructor() {
     this.server = express()
     this.server.use(
-      cors({
-        origin: "*",
-        methods: ["GET", "POST"],
-        headers: ["Authorization", "Content-Type"],
-      })
-    );
+        cors({
+          origin: '*',
+          methods: ['GET', 'POST'],
+          headers: ['Authorization', 'Content-Type'],
+        }),
+    )
     this.middlewares()
     this.routes()
   }
   middlewares() {
     this.server.use(express.json())
     this.server.use(logger)
+    this.server.use(auth)
     this.server.use(auth)
   }
 

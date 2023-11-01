@@ -1,32 +1,32 @@
-const pdf = require('pdfkit');
-const { temperatureDate, timeStampConverter, timeStampConverterInverso } = require('../utils');
-const { emptyMessages } = require("../res/strings");
-const { sizes } = require("../res/values");
+const Pdf = require('pdfkit')
+const {temperatureDate, timeStampConverter,
+  timeStampConverterInverso} = require('../utils')
+const {emptyMessages} = require('../res/strings')
+const {sizes} = require('../res/values')
 
-async function create(data, infos, res) {
+function create(data, infos, res) {
   try {
-    const doc = new pdf({ size: "A4", bufferPages: true });
+    const doc = new Pdf({size: 'A4', bufferPages: true})
 
     doc.pipe(res)
 
     const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
     const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
     const finalData = temperatureDate(
-      data,
-      timeStampConverter(infos.startTs).slice(0, 10),
-      timeStampConverter(infos.endTs).slice(0, 10)
+        data,
+        timeStampConverter(infos.startTs).slice(0, 10),
+        timeStampConverter(infos.endTs).slice(0, 10),
     )
     const period = `${firstDate} a ${lastDate}`
 
-    doc.font("Times-Roman");
+    doc.font('Times-Roman')
     createHeader(doc, infos, period)
     createTable(finalData, doc)
 
     createPageFooter(doc)
-    doc.end();
+    doc.end()
     return doc
-  }
-  catch (err) {
+  } catch (err) {
     console.error(err)
   }
 }
@@ -57,21 +57,21 @@ function createTable(data, doc) {
     lineCount++
 
     doc.rect(sizes.margin.X, startY,
-      sizes.cell.width, sizes.cell.height).stroke()
+        sizes.cell.width, sizes.cell.height).stroke()
     doc.rect(morningXStart, startY,
-      sizes.divX.cellSize, sizes.cell.height).stroke()
+        sizes.divX.cellSize, sizes.cell.height).stroke()
     doc.rect(lateXStart, startY,
-      sizes.divX.cellSize, sizes.cell.height).stroke()
+        sizes.divX.cellSize, sizes.cell.height).stroke()
     doc.rect(nightXStart, startY,
-      sizes.divX.cellSize, sizes.cell.height).stroke()
+        sizes.divX.cellSize, sizes.cell.height).stroke()
     doc.rect(morningXStart, startY,
-      sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+        sizes.divX.cellSize / 2, sizes.cell.height).stroke()
     doc.rect(lateXStart, startY,
-      sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+        sizes.divX.cellSize / 2, sizes.cell.height).stroke()
     doc.rect(nightXStart, startY,
-      sizes.divX.cellSize / 2, sizes.cell.height).stroke()
+        sizes.divX.cellSize / 2, sizes.cell.height).stroke()
     doc.rect(nightXStart + sizes.divX.cellSize, startY,
-      sizes.divX.cellSize, sizes.cell.height).stroke()
+        sizes.divX.cellSize, sizes.cell.height).stroke()
 
     doc.text(item.slice(0, 5), sizes.margin.X + sizes.margin.base, startY + sizes.margin.base)
 
@@ -112,7 +112,10 @@ function createTable(data, doc) {
     if (day.evening && day.evening.ts.startsWith('SM')) {
       foundSM = true
     }
-    if (index === Object.keys(data).length - 1 && (day.morning.value.endsWith('**') || day.afternoon.value.endsWith('**') || day.evening.value.endsWith('**'))) {
+    if (index === Object.keys(data).length - 1 &&
+      (day.morning.value.endsWith('**') ||
+        day.afternoon.value.endsWith('**') ||
+        day.evening.value.endsWith('**'))) {
       todayEmpty = true
     }
     if (lineCount > 29 && aux === false) {
@@ -184,9 +187,9 @@ function tableHeader(doc) {
 
   doc.rect(nightXStart + sizes.divX.cellSize, sizes.divY.cellSize, sizes.divX.cellSize, sizes.cell.height * 2).stroke()
 
-  doc.text('Rubrica', nightXStart + sizes.divX.cellSize + sizes.margin.base, sizes.divY.cellSize + sizes.margin.base, { lineBreak: false })
+  doc.text('Rubrica', nightXStart + sizes.divX.cellSize + sizes.margin.base, sizes.divY.cellSize + sizes.margin.base, {lineBreak: false})
 
-  doc.text('Observações', nightXStart + sizes.divX.cellSize * 2 + sizes.margin.base, sizes.divY.cellSize + sizes.margin.base, { lineBreak: false })
+  doc.text('Observações', nightXStart + sizes.divX.cellSize * 2 + sizes.margin.base, sizes.divY.cellSize + sizes.margin.base, {lineBreak: false})
 }
 function createHeader(doc, infos, period) {
   doc.font('Times-Bold')
@@ -226,16 +229,16 @@ function createPageFooter(doc) {
     const oldBottomMargin = doc.page.margins.bottom
     doc.page.margins.bottom = 0
     doc
-      .text(
-        `Pagina ${i + 1} de ${pages.count}`,
-        0,
-        doc.page.height - (oldBottomMargin / 2),
-        { align: 'right' },
-      )
+        .text(
+            `Pagina ${i + 1} de ${pages.count}`,
+            0,
+            doc.page.height - (oldBottomMargin / 2),
+            {align: 'right'},
+        )
     doc.page.margins.bottom = oldBottomMargin
   }
 }
 
 module.exports = {
-  create
+  create,
 }
