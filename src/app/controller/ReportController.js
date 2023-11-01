@@ -17,12 +17,12 @@ class ReportController {
       const reqmodel = new ReqModel(req.body.id,
           utils.addToTimestamp(req.body.startTs, '06:00:00'),
           utils.addToTimestamp(req.body.endTs, '23:59:59'),
+          req.body.sensor,
           req.body.customer,
           req.body.field,
           req.body.crmv,
           req.body.supervisor,
           token)
-
       let data = ''
 
       data = await service.fetchTemperature(reqmodel.id, reqmodel.startTs,
