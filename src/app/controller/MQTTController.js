@@ -11,7 +11,8 @@ class MQTTController {
     let message = '['
     for (let i = 0; i < payloadData.length; i++) {
       if (payloadData[i].inputType !== '' || payloadData[i].inputData !== '') {
-        message += `{"dataType": "${payloadData[i].dataType}", "value": "${payloadData[i].value}", "unit": "${payloadData[i].unit}"}`
+        message += `{"dataType": "${payloadData[i].dataType}",
+         "value": "${payloadData[i].value}", "unit": "${payloadData[i].unit}"}`
         if (i !== payloadData.length - 1) {
           message += ','
         }
@@ -38,9 +39,9 @@ class MQTTController {
     const message = this.createMessage(req)
 
     try {
-      mqttService.publishTelemetry(topic, message, res)
+      await mqttService.publishTelemetry(topic, message, res)
     } catch (err) {
-      throw InternalServerError()
+      throw new InternalServerError()
     }
   }
 }
