@@ -26,39 +26,13 @@ class ReportController {
           req.body.crmv,
           req.body.supervisor,
           token)
+      let data = ''
 
-      let temperature = ''
-      temperature = await service.fetchTemperature(
-          reqmodel.id,
-          reqmodel.startTs,
-          reqmodel.endTs,
-          reqmodel.sensor,
-          token)
-
-      await service.postReport(reqmodel.id, reqmodel.startTs,
-          reqmodel.endTs, reqmodel.sensor, token)
-
-      const reportPDF = await pdfUtils.create(temperature, reqmodel, res)
-
-      if (req.body.email) {
-        // Email data variables
-        const message = emailServiceStrings.reportEmailMessage +
-          utils.currentTime() + '.'
-
-        const attachments = [
-          {
-            filename: fileName,
-            content: reportPDF,
-          },
-        ]
-
-        // Mailer call
-        mailer.sendEmail(
-            req.body.email,
-            emailServiceStrings.reportEmailSubject,
-            message,
-            attachments)
-      }
+      data = await service.fetchTemperature(reqmodel.id, reqmodel.startTs,
+          reqmodel.endTs, reqmodel.sensor, reqmodel.token)
+      await service.postReport(reqmodel.id, reqmodel.startTs, reqmodel.endTs,
+          reqmodel.sensor, reqmodel.token)
+      await pdfUtils.create(data, reqmodel, res)
     } catch (error) {
       res.status(error.status).json({error: error.message})
     }

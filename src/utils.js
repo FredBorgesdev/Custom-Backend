@@ -129,7 +129,8 @@ function temperatureDate(data, start, end) {
     }
   })
   if (dateRange[lastIndex] === (currentTime().slice(0, 10))) {
-    if (!morningHours.includes(currentHour) && filteredList[lastKey].morning.ts === 'SM') {
+    if (!morningHours.includes(currentHour) &&
+    filteredList[lastKey].morning.ts === 'SM') {
       filteredList[lastKey].morning.value = '**'
     }
     if (!afternoonHours.includes(currentHour) && filteredList[lastKey].afternoon.ts === 'SM') {
