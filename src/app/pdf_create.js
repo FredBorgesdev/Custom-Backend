@@ -1,16 +1,16 @@
-const pdf = require('pdfkit')
+const Pdf = require('pdfkit')
 const {
   temperatureDate,
   timeStampConverter,
   timeStampConverterInverso,
 } = require('../utils')
-const {emptyMessages, successMessages} = require('../res/strings')
+const {emptyMessages} = require('../res/strings')
 const {sizes} = require('../res/values')
 
 async function create(data, infos, res) {
   return new Promise((resolve, reject) => {
     try {
-      const doc = new pdf({size: 'A4', bufferPages: true})
+      const doc = new Pdf({size: 'A4', bufferPages: true})
       const buffers = []
 
       doc.on('data', (buffer) => {
@@ -399,7 +399,8 @@ function createHeader(doc, infos, period) {
   doc.fontSize(sizes.font.font9)
 
   doc
-      .rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30)
+      .rect(sizes.margin.X, sizes.margin.Y,
+          sizes.cell.width, sizes.cell.height30)
       .stroke()
   doc
       .rect(
