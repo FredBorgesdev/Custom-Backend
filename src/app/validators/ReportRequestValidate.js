@@ -11,6 +11,7 @@ module.exports = async (req, res, next) => {
       field: Yup.string().notRequired(),
       crmv: Yup.string().notRequired(),
       supervisor: Yup.string().notRequired(),
+      email: Yup.string().email().optional(),
     })
 
     await schemaReport.validate(req.body, {

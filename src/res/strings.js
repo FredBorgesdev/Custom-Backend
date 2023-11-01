@@ -19,6 +19,7 @@ module.exports = {
   successMessages: {
     mqttPublicationSuccess: 'Dados publicados com sucesso!',
     mqttConnectionSuccess: 'Conectado ao broker MQTT.',
+    reportPublicationSuccess: 'Sucesso ao gerar e enviar relatório!',
   },
   emailServiceStrings: {
     reportEmailSubject: 'Iotew - Novo relatório de auditoria',
