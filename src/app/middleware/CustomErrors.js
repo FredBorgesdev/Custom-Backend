@@ -69,7 +69,6 @@ function errorMiddleware(err, req, res, next) {
     const status = errorMappings[errorType]
     res.status(status).json({error: err.message})
   } else {
-    // Lidar com outros tipos de erros que não foram mapeados especificamente.
     res.status(err.status).json({error: err.message})
   }
 }

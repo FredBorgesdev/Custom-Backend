@@ -5,7 +5,8 @@ const ReqModel = require('../models/ReportRequest')
 
 class ReportController {
   async report(req, res) {
-    const fileName = 'report_' + utils.currentTime().replace(/\//g, '-') +'.pdf'
+    const fileName = 'report_' + utils.currentTime()
+        .replace(/\//g, '-') + '.pdf'
 
     res.setHeader('Content-disposition', `inline filename="${fileName}"`)
     res.setHeader('Content-type', 'application/pdf')
@@ -30,6 +31,7 @@ class ReportController {
           reqmodel.sensor, reqmodel.token)
       await pdfUtils.create(data, reqmodel, res)
     } catch (error) {
+      throw error
     }
   }
 }
