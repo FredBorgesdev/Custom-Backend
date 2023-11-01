@@ -128,7 +128,6 @@ function temperatureDate(data, start, end) {
       filteredList[key].evening = {ts: temp.ts, value: temp.value}
     }
   })
-<<<<<<< HEAD
   if (dateRange[lastIndex] === (currentTime().slice(0, 10))) {
     if (!morningHours.includes(currentHour) && filteredList[lastKey].morning.ts === 'SM') {
       filteredList[lastKey].morning.value = '**'
@@ -137,19 +136,6 @@ function temperatureDate(data, start, end) {
       filteredList[lastKey].afternoon.value = '**'
     }
     if (!eveningHours.includes(currentHour) && filteredList[lastKey].evening.ts === 'SM') {
-=======
-  if (dateRange[lastIndex] === (currenteTime().slice(0, 10))) {
-    if (!morningHours.includes(currentHour) &&
-    filteredList[lastKey].morning.ts === 'SM') {
-      filteredList[lastKey].morning.value = '**'
-    }
-    if (!afternoonHours.includes(currentHour) &&
-    filteredList[lastKey].afternoon.ts === 'SM') {
-      filteredList[lastKey].afternoon.value = '**'
-    }
-    if (!eveningHours.includes(currentHour) &&
-    filteredList[lastKey].evening.ts === 'SM') {
->>>>>>> develop
       filteredList[lastKey].evening.value = '**'
     }
   }
