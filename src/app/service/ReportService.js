@@ -27,10 +27,10 @@ class ReportService {
             new Temperature(item.ts, item.value))
           return temp
         } else {
-          throw new NoContentError(result.errors) 
+          throw new NoContentError(result.errors)
         }
       } else {
-        throw new InternalServerError(response.errors)
+        throw new InternalServerError()
       }
     } catch (error) {
       throw error
