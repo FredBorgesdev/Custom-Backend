@@ -50,7 +50,8 @@ class MQTTService {
             message: err.message,
           })
           reject(
-              new InternalServerError(strings.errorMessages.mqttPublicationError),
+              new InternalServerError(
+                  strings.errorMessages.mqttPublicationError),
           )
         } else {
           res

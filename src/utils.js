@@ -133,12 +133,10 @@ function temperatureDate(data, start, end) {
     filteredList[lastKey].morning.ts === 'SM') {
       filteredList[lastKey].morning.value = '**'
     }
-    if (!afternoonHours.includes(currentHour) &&
-    filteredList[lastKey].afternoon.ts === 'SM') {
+    if (!afternoonHours.includes(currentHour) && filteredList[lastKey].afternoon.ts === 'SM') {
       filteredList[lastKey].afternoon.value = '**'
     }
-    if (!eveningHours.includes(currentHour) &&
-    filteredList[lastKey].evening.ts === 'SM') {
+    if (!eveningHours.includes(currentHour) && filteredList[lastKey].evening.ts === 'SM') {
       filteredList[lastKey].evening.value = '**'
     }
   }
