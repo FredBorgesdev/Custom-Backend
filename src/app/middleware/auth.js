@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken')
-const { PRIVATE_KEY } = require('../../config/configs')
-const { promisify } = require('util')
-const { BASE_API } = require('../../urls')
+const {PRIVATE_KEY} = require('../../config/configs')
+const {promisify} = require('util')
+const {BASE_API} = require('../../urls')
 
 const publicEndpoints = [BASE_API]
 

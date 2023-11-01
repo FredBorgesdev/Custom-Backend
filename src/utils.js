@@ -1,5 +1,5 @@
 function currentTime() {
-  var now = new Date()
+  const now = new Date()
 
   const date = [now.getDate(), now.getMonth() + 1, now.getFullYear()]
 
@@ -127,12 +127,14 @@ function temperatureDate(data, start, end) {
     }
   })
   if (dateRange[lastIndex] === (currentTime().slice(0, 10))) {
-    if (!morningHours.includes(currentHour) && filteredList[lastKey].morning.ts === "SM")
-      filteredList[lastKey].morning.value = "**"
-    if (!afternoonHours.includes(currentHour) && filteredList[lastKey].afternoon.ts === "SM")
-      filteredList[lastKey].afternoon.value = "**"
-    if (!eveningHours.includes(currentHour) && filteredList[lastKey].evening.ts === "SM") {
-      filteredList[lastKey].evening.value = "**"
+    if (!morningHours.includes(currentHour) && filteredList[lastKey].morning.ts === 'SM') {
+      filteredList[lastKey].morning.value = '**'
+    }
+    if (!afternoonHours.includes(currentHour) && filteredList[lastKey].afternoon.ts === 'SM') {
+      filteredList[lastKey].afternoon.value = '**'
+    }
+    if (!eveningHours.includes(currentHour) && filteredList[lastKey].evening.ts === 'SM') {
+      filteredList[lastKey].evening.value = '**'
     }
   }
   return filteredList

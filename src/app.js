@@ -9,12 +9,12 @@ class App {
   constructor() {
     this.server = express()
     this.server.use(
-      cors({
-        origin: "*",
-        methods: ["GET", "POST"],
-        headers: ["Authorization", "Content-Type"],
-      })
-    );
+        cors({
+          origin: '*',
+          methods: ['GET', 'POST'],
+          headers: ['Authorization', 'Content-Type'],
+        }),
+    )
     this.middlewares()
     this.routes()
   }
