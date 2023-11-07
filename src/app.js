@@ -4,6 +4,7 @@ const cors = require('cors')
 const {BASE_API} = require('./urls')
 const logger = require('./app/middleware/logs')
 const auth = require('./app/middleware/auth')
+const {errorMiddleware} = require('./app/middleware/CustomErrors')
 require('./database')
 
 class App {
@@ -23,7 +24,7 @@ class App {
     this.server.use(express.json())
     this.server.use(logger)
     this.server.use(auth)
-    this.server.use(auth)
+    this.server.use(errorMiddleware)
   }
 
   routes() {
