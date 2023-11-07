@@ -1,4 +1,6 @@
 const Yup = require('yup')
+const {ValidationError} = require('../middleware/CustomErrors')
+
 
 module.exports = async (req, res, next) => {
   try {
@@ -7,11 +9,11 @@ module.exports = async (req, res, next) => {
       startTs: Yup.string().required('O Campo \'startTs\' é obrigatorio'),
       endTs: Yup.string().required('O Campo \'endTs\' é obrigatorio'),
       sensor: Yup.string().required('O Campo \'sensor\' é obrigatorio'),
-      customer: Yup.string().notRequired(),
-      field: Yup.string().notRequired(),
-      crmv: Yup.string().notRequired(),
-      supervisor: Yup.string().notRequired(),
-      email: Yup.string().email().optional(),
+      customer: Yup.string(),
+      field: Yup.string(),
+      crmv: Yup.string(),
+      supervisor: Yup.string(),
+      email: Yup.string().email(),
     })
 
     await schemaReport.validate(req.body, {
@@ -27,9 +29,6 @@ module.exports = async (req, res, next) => {
       })
     }
 
-    return res.status(423).json({
-      error: 'Atributos não estão sendo enviados corretamente',
-      messages: errorMessages,
-    })
+    return new ValidationError(errorMessages)
   }
 }

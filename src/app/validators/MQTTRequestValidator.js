@@ -1,5 +1,6 @@
-const {errorMessages} = require('../../res/strings')
 const yup = require('yup')
+const {ValidationError} = require('../middleware/CustomErrors')
+
 
 module.exports = async (req, res, next) => {
   try {
@@ -22,9 +23,6 @@ module.exports = async (req, res, next) => {
     // If validation passes, call the next middleware
     next()
   } catch (err) {
-    return res.status(400).json({
-      error: errorMessages.mqttDataInputError,
-      message: err.errors,
-    })
+    return new ValidationError(err)
   }
 }
