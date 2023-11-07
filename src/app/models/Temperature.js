@@ -1,13 +1,13 @@
-const {Model, Sequelize} = require('sequelize')
-const {timeStampConverter, addCelsius} = require('../../utils')
+const { Model, DataTypes } = require('sequelize')
+//const {timeStampConverter, addCelsius} = require('../../utils')
 
-
-class Temperature extends Model {
+module.exports = class Temperature extends Model {
   static init(sequelize) {
     super.init({
-      ts: Sequelize.STRING,
-      value: Sequelize.STRING,
-    }, {
+      ts: DataTypes.STRING,
+      value: DataTypes.STRING,
+    }, 
+    {
       sequelize,
     })
     return this
@@ -18,4 +18,4 @@ class Temperature extends Model {
   // }
 }
 
-module.exports = Temperature
+
