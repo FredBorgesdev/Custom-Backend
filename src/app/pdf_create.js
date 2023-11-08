@@ -2,7 +2,7 @@ const Pdf = require('pdfkit')
 const {
   temperatureDate,
   timeStampConverter,
-  timeStampConverterInverso,
+  timeStampConverterInverso
 } = require('../utils')
 const {emptyMessages} = require('../res/strings')
 const {sizes} = require('../res/values')

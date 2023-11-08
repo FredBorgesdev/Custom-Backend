@@ -17,7 +17,7 @@ class MQTTService {
     try {
       // Connect the client when the instance is created
       this.client.on('connect', () => {
-        console.warn(strings.successMessages.mqttConnectionSuccess)
+        
       })
 
       // Handle errors
