@@ -8,7 +8,7 @@ const client = new Client({
   keyspace: 'thingsboard',
 })
 const models = [
-  Temperature,
+ // Temperature,
 ]
 class Database {
   constructor() {

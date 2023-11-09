@@ -4,6 +4,7 @@ const pdfUtils = require('../pdf_create')
 const service = require('../service/ReportService')
 const mailer = require('../Mailer')
 const ReqModel = require('../models/ReportRequest')
+const {UnidentifiedError}= require('../middleware/CustomErrors')
 
 class ReportController {
   async report(req, res) {
@@ -60,7 +61,7 @@ class ReportController {
             attachments)
       }
     } catch (error) {
-      res.status(error.status).json({error: error.message})
+      throw new UnidentifiedError(error.status, error.message)
     }
   }
 }
