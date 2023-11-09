@@ -82,61 +82,61 @@ function setBetween(start, end) {
 }
 
 function temperatureDate(data, start, end) {
-  const morningHours = [6, 7, 8, 9, 10, 11];
-  const afternoonHours = [12, 13, 14, 15, 16, 17];
-  const eveningHours = [18, 19, 20, 21, 22, 23];
+  const morningHours = [6, 7, 8, 9, 10, 11]
+  const afternoonHours = [12, 13, 14, 15, 16, 17]
+  const eveningHours = [18, 19, 20, 21, 22, 23]
 
-  const filteredList = {};
-  const dateRange = setBetween(start, end); // Suponho que você tenha uma função chamada setBetween
-  const currentHour = new Date().getHours();
+  const filteredList = {}
+  const dateRange = setBetween(start, end)
+  const currentHour = new Date().getHours()
 
   dateRange.forEach((date) => {
     filteredList[date] = {
-      morning: { ts: 'SM', value: '*' },
-      afternoon: { ts: 'SM', value: '*' },
-      evening: { ts: 'SM', value: '*' },
-    };
-  });
+      morning: {ts: 'SM', value: '*'},
+      afternoon: {ts: 'SM', value: '*'},
+      evening: {ts: 'SM', value: '*'},
+    }
+  })
 
   Object.values(data).forEach((temp) => {
-    const currentDate = new Date(temp.ts);
-    const day = currentDate.getDate().toString().padStart(2, '0');
-    const month = (currentDate.getMonth() + 1).toString().padStart(2, '0');
-    const year = currentDate.getFullYear();
-    const hour = currentDate.getHours();
+    const currentDate = new Date(temp.ts)
+    const day = currentDate.getDate().toString().padStart(2, '0')
+    const month = (currentDate.getMonth() + 1).toString().padStart(2, '0')
+    const year = currentDate.getFullYear()
+    const hour = currentDate.getHours()
 
-    const key = `${day}/${month}/${year}`;
+    const key = `${day}/${month}/${year}`
 
     if (morningHours.includes(hour) && filteredList[key].morning.ts === 'SM') {
-      filteredList[key].morning = { ts: temp.ts, value: temp.value };
+      filteredList[key].morning = {ts: temp.ts, value: temp.value}
     } else if (afternoonHours.includes(hour) && filteredList[key].afternoon.ts === 'SM') {
-      filteredList[key].afternoon = { ts: temp.ts, value: temp.value };
+      filteredList[key].afternoon = {ts: temp.ts, value: temp.value}
     } else if (eveningHours.includes(hour) && filteredList[key].evening.ts === 'SM') {
-      filteredList[key].evening = { ts: temp.ts, value: temp.value };
+      filteredList[key].evening = {ts: temp.ts, value: temp.value}
     }
-  });
+  })
 
-  const lastKey = dateRange[dateRange.length - 1];
+  const lastKey = dateRange[dateRange.length - 1]
 
   if (lastKey === currentTime().slice(0, 10)) {
     if (!morningHours.includes(currentHour) && filteredList[lastKey].morning.ts === 'SM') {
-      filteredList[lastKey].morning.value = '**';
+      filteredList[lastKey].morning.value = '**'
     }
     if (!afternoonHours.includes(currentHour) && filteredList[lastKey].afternoon.ts === 'SM') {
-      filteredList[lastKey].afternoon.value = '**';
+      filteredList[lastKey].afternoon.value = '**'
     }
     if (!eveningHours.includes(currentHour) && filteredList[lastKey].evening.ts === 'SM') {
-      filteredList[lastKey].evening.value = '**';
+      filteredList[lastKey].evening.value = '**'
     }
   }
 
-  return filteredList;
+  return filteredList
 }
-    module.exports = {
-      currentTime,
-      timeStampConverter,
-      timeStampConverterInverso,
-      temperatureDate,
-      addToTimestamp,
-      addCelsius,
-    }
+module.exports = {
+  currentTime,
+  timeStampConverter,
+  timeStampConverterInverso,
+  temperatureDate,
+  addToTimestamp,
+  addCelsius,
+}
