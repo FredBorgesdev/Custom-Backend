@@ -1,10 +1,11 @@
 const mqtt = require('mqtt')
 const strings = require('../../res/strings')
 const configs = require('../../config/configs')
-const {InternalServerError} = require('../middleware/CustomErrors')
+const {UnidentifiedError} = require('../middleware/CustomErrors')
 
 class MQTTService {
-  constructor() {
+  constructor() { }
+  connect() {
     // Iotew's MQTT server URL
     this.brokerUrl = 'mqtt://mqtt.iotew.com.br:1884'
 
@@ -17,19 +18,19 @@ class MQTTService {
     try {
       // Connect the client when the instance is created
       this.client.on('connect', () => {
-        
+
       })
 
       // Handle errors
       this.client.on('error', (err) => {
-        throw new InternalServerError()
+        throw new UnidentifiedError(err.status, err.message)
       })
     } catch (err) {
       throw err
     }
   }
-
   async publishTelemetry(topic, message, res) {
+    this.connect()
     return new Promise((resolve, reject) => {
       // Check if the client is connected
       if (!this.client.connected) {

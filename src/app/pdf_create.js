@@ -203,13 +203,14 @@ function createTable(data, doc) {
   })
 
   if (foundSM) {
+    doc.moveDown()
     doc.text(
         emptyMessages.smStatusCaption,
         sizes.margin.X,
-        endTableY + sizes.margin.word,
     )
   }
   if (foundSM || todayEmpty) {
+    doc.moveDown()
     doc.fontSize(sizes.font.font11)
     doc.text(emptyMessages.emptyDataInModel, sizes.margin.X)
   }
