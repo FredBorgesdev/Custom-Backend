@@ -2,7 +2,14 @@ const {Client} = require('cassandra-driver')
 const {Sequelize, QueryTypes} = require('sequelize')
 const Temperature = require('../app/models/Temperature')
 
-const models = [Temperature]
+const client = new Client({
+  contactPoints: ['127.0.0.1'],
+  localDataCenter: 'datacenter1',
+  keyspace: 'thingsboard',
+})
+const models = [
+ // Temperature,
+]
 class Database {
   constructor() {
     this.init()

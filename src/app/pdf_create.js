@@ -62,7 +62,6 @@ function createTable(data, doc) {
   const morningXStart = sizes.margin.X + sizes.divX.day
   const lateXStart = morningXStart + sizes.divX.cellSize
   const nightXStart = lateXStart + sizes.divX.cellSize
-  let endTableY = 0
   let lineCount = 0
   let handler = 0
   let aux = false
