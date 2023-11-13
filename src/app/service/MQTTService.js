@@ -1,11 +1,13 @@
 const mqtt = require('mqtt')
 const strings = require('../../res/strings')
 const configs = require('../../config/configs')
-const {UnidentifiedError} = require('../middleware/CustomErrors')
+const {
+  UnidentifiedError,
+  InternalServerError,
+} = require('../middleware/CustomErrors')
 
 class MQTTService {
-  constructor() { }
-  connect() {
+  constructor() {
     // Iotew's MQTT server URL
     this.brokerUrl = 'mqtt://mqtt.iotew.com.br:1884'
 
@@ -15,22 +17,44 @@ class MQTTService {
       password: configs.MQTT_SERVICE_PASSWORD,
     })
 
+    // Reconnection attempt counter
+    this.reconnectAttempts = 0
+
+    this.setupEventHandlers()
+  }
+
+  setupEventHandlers() {
     try {
       // Connect the client when the instance is created
       this.client.on('connect', () => {
-
+        console.log('Conectado ao broker MQTT.')
+        // Reset the reconnection attempt counter on successful connection
+        this.reconnectAttempts = 0
       })
 
       // Handle errors
       this.client.on('error', (err) => {
         throw new UnidentifiedError(err.status, err.message)
       })
+
+      // Handle offline event
+      this.client.on('offline', () => {
+        console.log('Desconectado do broker MQTT. Tentando reconectar...')
+        if (this.reconnectAttempts < 5) {
+          this.reconnectAttempts++
+          setTimeout(() => {
+            this.client.reconnect()
+          }, 60000 * 5)
+        } else {
+          throw new InternalServerError(strings.mqttReconnectionLimitError)
+        }
+      })
     } catch (err) {
       throw err
     }
   }
+
   async publishTelemetry(topic, message, res) {
-    this.connect()
     return new Promise((resolve, reject) => {
       // Check if the client is connected
       if (!this.client.connected) {

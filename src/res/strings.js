@@ -7,6 +7,7 @@ module.exports = {
     mqttConnectionError: 'O client MQTT não está conectado.',
     mqttPublicationError: 'Falha ao publicar dados.',
     mqttDeviceError: 'Dispositivo não está vinculado à mensagem.',
+    mqttReconnectionLimitError: 'Limite de tentativas de reconexão atingido.',
     authenticationError: 'Falha ao autenticar usuário.',
   },
   emptyMessages: {
