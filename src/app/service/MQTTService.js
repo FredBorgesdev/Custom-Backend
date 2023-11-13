@@ -40,11 +40,11 @@ class MQTTService {
       // Handle offline event
       this.client.on('offline', () => {
         console.log('Desconectado do broker MQTT. Tentando reconectar...')
-        if (this.reconnectAttempts < 5) {
+        if (this.reconnectAttempts < 500) {
           this.reconnectAttempts++
           setTimeout(() => {
             this.client.reconnect()
-          }, 60000 * 5)
+          }, 10000)
         } else {
           throw new InternalServerError(strings.mqttReconnectionLimitError)
         }
