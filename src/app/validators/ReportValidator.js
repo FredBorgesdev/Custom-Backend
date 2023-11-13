@@ -1,4 +1,6 @@
 const Yup = require('yup')
+const {ValidationError} = require('../middleware/CustomErrors')
+
 
 module.exports = async (req, res, next) => {
   try {
@@ -15,16 +17,11 @@ module.exports = async (req, res, next) => {
     return next()
   } catch (err) {
     const errorMessages = {}
-
     if (err.inner && err.inner.length > 0) {
       err.inner.forEach((error) => {
         errorMessages[error.path] = error.errors.join(' ')
       })
     }
-
-    return res.status(423).json({
-      error: 'Atributos não estão sendo enviados corretamente',
-      messages: errorMessages,
-    })
+    throw new ValidationError(errorMessages)
   }
 }
