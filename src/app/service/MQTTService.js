@@ -2,20 +2,16 @@ const mqtt = require('mqtt')
 const strings = require('../../res/strings')
 const configs = require('../../config/configs')
 const {
-  UnidentifiedError,
   InternalServerError,
 } = require('../middleware/CustomErrors')
 
 class MQTTService {
   constructor() {
     // Iotew's MQTT server URL
-    this.brokerUrl = 'mqtt://mqtt.iotew.com.br:1884'
+    this.brokerUrl = 'mqtt://localhost'
 
     // Client instance (handler)
-    this.client = mqtt.connect(this.brokerUrl, {
-      username: configs.MQTT_SERVICE_USER,
-      password: configs.MQTT_SERVICE_PASSWORD,
-    })
+    this.client = mqtt.connect(this.brokerUrl)
 
     // Reconnection attempt counter
     this.reconnectAttempts = 0
@@ -32,20 +28,15 @@ class MQTTService {
         this.reconnectAttempts = 0
       })
 
-      // Handle errors
-      this.client.on('error', (err) => {
-        throw new UnidentifiedError(err.status, err.message)
-      })
-
       // Handle offline event
       this.client.on('offline', () => {
         console.log('Desconectado do broker MQTT. Tentando reconectar...')
-        if (this.reconnectAttempts < 500) {
+        while (this.reconnectAttempts < 500) {
           this.reconnectAttempts++
           setTimeout(() => {
             this.client.reconnect()
           }, 10000)
-        } else {
+        } if (this.reconnectAttempts > 500) {
           throw new InternalServerError(strings.mqttReconnectionLimitError)
         }
       })
