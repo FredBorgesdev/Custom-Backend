@@ -8,10 +8,13 @@ const {
 class MQTTService {
   constructor() {
     // Iotew's MQTT server URL
-    this.brokerUrl = 'mqtt://localhost'
+    this.brokerUrl = 'mqtt://mqtt.iotew.com.br:1884'
 
     // Client instance (handler)
-    this.client = mqtt.connect(this.brokerUrl)
+    this.client = mqtt.connect(this.brokerUrl, {
+      username: configs.MQTT_SERVICE_USER,
+      password: configs.MQTT_SERVICE_PASSWORD,
+    })
 
     // Reconnection attempt counter
     this.reconnectAttempts = 0
