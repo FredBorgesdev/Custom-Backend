@@ -1,58 +1,62 @@
 const Pdf = require('pdfkit')
+const fs = require('fs').promises
+const path = require('path')
 const {
   temperatureDate,
   timeStampConverter,
   timeStampConverterInverso,
+  currentTime,
 } = require('../utils')
 const {emptyMessages} = require('../res/strings')
 const {sizes} = require('../res/values')
 
-function create(data, infos, res) {
-  return new Promise((resolve, reject) => {
-    try {
-      const doc = new Pdf({size: 'A4', bufferPages: true})
-      const buffers = []
+async function create(data, infos, res) {
+  const doc = new Pdf({size: 'A4', bufferPages: true})
+  const buffers = []
 
-      doc.on('data', (buffer) => {
-        buffers.push(buffer)
-        // Pipe the data directly to the response (res) if provided
-        if (res) {
-          res.write(buffer)
-        }
-      })
-
-      doc.on('end', () => {
-        const pdfBuffer = Buffer.concat(buffers)
-        // End the response (res) if provided
-        if (res) {
-          res.end()
-        }
-        resolve(pdfBuffer)
-      })
-
-      const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
-      const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
-      const finalData = temperatureDate(
-          data,
-          timeStampConverter(infos.startTs).slice(0, 10),
-          timeStampConverter(infos.endTs).slice(0, 10),
-      )
-      const period = `${firstDate} a ${lastDate}`
-
-      doc.font('Times-Roman')
-
-      if (infos.image !=null) {
-        createHeaderWithImage(doc, infos, period)
-      } else createHeader(doc, infos, period)
-      createTable(finalData, doc)
-      createPageFooter(doc)
-
-      doc.end()
-      res.status(200)
-    } catch (error) {
-      reject(error)
+  doc.on('data', (buffer) => {
+    buffers.push(buffer)
+    if (res) {
+      res.write(buffer)
     }
   })
+
+  doc.on('end', () => {
+    const pdfBuffer = Buffer.concat(buffers)
+    if (res) {
+      res.end()
+    }
+    return pdfBuffer
+  })
+
+  try {
+    const tempDir = path.join(__dirname, 'temp')
+    await fs.mkdir(tempDir, {recursive: true})
+
+    const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
+    const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
+    const finalData = temperatureDate(data,
+        timeStampConverter(infos.startTs).slice(0, 10),
+        timeStampConverter(infos.endTs).slice(0, 10))
+    const period = `${firstDate} a ${lastDate}`
+
+    doc.font('Times-Roman')
+
+    if (infos.image != null) {
+      await createHeaderWithImage(doc, infos, period)
+    } else {
+      createHeader(doc, infos, period)
+    }
+
+    createTable(finalData, doc)
+    createPageFooter(doc)
+
+    doc.end()
+    res.status(200)
+  } catch (error) {
+    console.error('Erro ao criar PDF:', error)
+    throw error // Rejeitar a Promise em caso de erro
+  }
 }
 
 function createTable(data, doc) {
@@ -495,7 +499,7 @@ function createHeader(doc, infos, period) {
       sizes.margin.Y * 4 + sizes.margin.Y,
   )
 }
-function createHeaderWithImage(doc, infos, period) {
+async function createHeaderWithImage(doc, infos, period) {
   doc.font('Times-Bold')
   doc.fontSize(sizes.font.font9)
 
@@ -602,16 +606,36 @@ function createHeaderWithImage(doc, infos, period) {
       .stroke()
   doc.fill('black')
 
-  try {
-    const image = Buffer.from(infos.image, 'base64')
-    doc.image(image, sizes.margin.X+sizes.divX.px400, sizes.margin.Y,
-        {height: 90})
-  } catch (error) {
-    console.error('Erro ao incorporar imagem:', error)
-  }
+  await processImage(doc, infos)
 }
 
-function createPageFooter(doc) {
+async function processImage(doc, infos) {
+  try {
+    const timestamp = currentTime().replace(/:/g, '-')
+    const imageName = `image_${timestamp}.png`
+    const tempDir = path.join(__dirname, 'temp')
+    const imagePath = path.join(tempDir, imageName)
+
+    // Verifica se o diretório de destino existe
+    await fs.mkdir(tempDir, {recursive: true})
+
+    // Converte a imagem para buffer
+    const buffer = Buffer.from(infos.image, 'base64')
+
+    // Escreve o arquivo de imagem assincronamente
+    await fs.writeFile(imagePath, buffer)
+
+    // Incorpora a imagem no documento
+    await doc.image(imagePath, sizes.margin.X + sizes.divX.px400,
+        sizes.margin.Y, {height: 90})
+
+    // Exclui o arquivo de imagem assincronamente
+    await fs.promises.unlink(imagePath)
+  } catch (error) {
+    console.error('Erro ao incorporar imagem:', error)
+    throw error // Rejeitar a Promise em caso de erro
+  }
+} function createPageFooter(doc) {
   const pages = doc.bufferedPageRange()
   for (let i = 0; i < pages.count; i++) {
     doc.switchToPage(i)

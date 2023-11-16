@@ -22,8 +22,8 @@ class App {
     this.routes()
   }
   middlewares() {
-    this.server.use(express.json({limit: '15mb'}))
-    this.server.use(express.urlencoded({limit: '15mb',
+    this.server.use(express.json({limit: '10mb'}))
+    this.server.use(express.urlencoded({limit: '10mb',
       type: 'application/x-www-form-urlencoded', extended: true}))
     this.server.use(morgan(':method :date[web] :url :status'))
     this.server.use(logger)
