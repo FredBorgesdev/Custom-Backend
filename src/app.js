@@ -1,6 +1,5 @@
 const routes = require('./routes')
 const express = require('express')
-const bodyParser = require('body-parser')
 const cors = require('cors')
 const {BASE_API} = require('./urls')
 const logger = require('./app/middleware/logs')
@@ -21,8 +20,6 @@ class App {
     this.routes()
   }
   middlewares() {
-    this.server.use(bodyParser.json({limit: '15mb'}))
-    this.server.use(bodyParser.urlencoded({extended: true, limit: '15mb'}))
     this.server.use(express.json())
     this.server.use(logger)
     this.server.use(auth)
