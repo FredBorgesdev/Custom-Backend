@@ -7,7 +7,7 @@ const {
 const {emptyMessages} = require('../res/strings')
 const {sizes} = require('../res/values')
 
-async function create(data, infos, res) {
+function create(data, infos, res) {
   return new Promise((resolve, reject) => {
     try {
       const doc = new Pdf({size: 'A4', bufferPages: true})
@@ -41,7 +41,9 @@ async function create(data, infos, res) {
 
       doc.font('Times-Roman')
 
-      createHeader(doc, infos, period)
+      if (infos.image !=null) {
+        createHeaderWithImage(doc, infos, period)
+      } else createHeader(doc, infos, period)
       createTable(finalData, doc)
       createPageFooter(doc)
 
@@ -492,6 +494,121 @@ function createHeader(doc, infos, period) {
       sizes.margin.X + sizes.divX.px200 + sizes.margin.base,
       sizes.margin.Y * 4 + sizes.margin.Y,
   )
+}
+function createHeaderWithImage(doc, infos, period) {
+  doc.font('Times-Bold')
+  doc.fontSize(sizes.font.font9)
+
+  doc
+      .rect(sizes.margin.X, sizes.margin.Y,
+          sizes.cell.width, sizes.cell.height30)
+      .stroke()
+  doc
+      .rect(
+          sizes.margin.X + sizes.divX.px250*2,
+          (sizes.margin.Y + sizes.margin.base) * 2,
+          sizes.cell.width - sizes.divX.px250*3 - sizes.margin.base,
+          sizes.cell.height30,
+      )
+      .stroke()
+  doc
+      .rect(
+          sizes.margin.X,
+          (sizes.margin.Y + sizes.margin.base)*2,
+          sizes.cell.width,
+          sizes.cell.height30,
+      )
+      .stroke()
+  doc
+      .rect(
+          sizes.margin.X,
+          (sizes.margin.Y + sizes.margin.base)*3+sizes.margin.base,
+          sizes.cell.width,
+          sizes.cell.height30,
+      )
+      .stroke()
+  doc
+      .rect(
+          sizes.margin.X + sizes.divX.px250,
+          (sizes.margin.Y + sizes.margin.base)*3 +sizes.margin.base,
+          sizes.cell.width - sizes.divX.px250*2 -sizes.margin.base,
+          sizes.cell.height30,
+      )
+      .stroke()
+
+  doc.text(
+      'Nome do Estabelecimento',
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y + sizes.margin.base,
+  )
+
+  doc.text(
+      'CRMV',
+      sizes.margin.X + sizes.divX.px250*2 + sizes.margin.base,
+      sizes.margin.Y * 3 - sizes.margin.base,
+  )
+
+  doc.text(
+      'Responsável Técnico',
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y * 3 - sizes.margin.base,
+  )
+
+  doc.text(
+      'Período do Relatório',
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y * 4 + sizes.margin.base,
+  )
+
+  doc.text(
+      'Equipamento/Setor',
+      sizes.margin.X + sizes.divX.px250 + sizes.margin.base,
+      sizes.margin.Y * 4 + sizes.margin.base,
+  )
+
+  doc.fontSize(sizes.font.font12)
+
+  doc.text(
+      infos.customer,
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y + sizes.margin.Y,
+  )
+  doc.text(
+      infos.crmv,
+      sizes.margin.X + sizes.divX.px250*2 + sizes.margin.base,
+      sizes.margin.Y * 3 + sizes.margin.base * 2,
+  )
+  doc.text(
+      infos.supervisor,
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y * 3 + sizes.margin.base * 2,
+  )
+  doc.text(
+      period,
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y * 4 + sizes.margin.Y,
+  )
+  doc.text(
+      infos.field,
+      sizes.margin.X + sizes.divX.px250 + sizes.margin.base,
+      sizes.margin.Y * 4 + sizes.margin.Y,
+  )
+  doc
+      .rect(sizes.margin.X+sizes.divX.px400,
+          sizes.margin.Y,
+          sizes.cell.width- sizes.divX.px400,
+          sizes.cell.height30*3)
+      .fillAndStroke('white', 'black')
+      .stroke()
+  doc.fill('black')
+
+  try {
+    const image = Buffer.from(infos.image, 'base64')
+    doc.image(image, sizes.margin.X+sizes.divX.px400, sizes.margin.Y,
+        {height: 90})
+  } catch (error) {
+    console.error('Erro ao incorporar imagem:', error)
+  }
 }
 
 function createPageFooter(doc) {

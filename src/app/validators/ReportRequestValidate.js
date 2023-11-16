@@ -1,5 +1,28 @@
 const Yup = require('yup')
+const {ValidationError}= require('../middleware/CustomErrors')
 
+const isBase64 = (value) => {
+  if (!value) {
+    return false
+  }
+
+  const regex = /^data:image\/[a-zA-Z+]+;base64,/
+
+  return regex.test(value)
+}
+
+const isFileSizeValid = (value) => {
+  if (!value) {
+    return false
+  }
+
+  const base64String = value.replace(/^data:image\/[a-zA-Z+]+;base64,/, '')
+  const fileSizeInBytes = (base64String.length * 3) / 4 - 2
+
+  const maxSizeInBytes = 10 * 1024 * 1024 // 15MB
+
+  return fileSizeInBytes < maxSizeInBytes
+}
 module.exports = async (req, res, next) => {
   try {
     const schemaReport = Yup.object().shape({
@@ -11,7 +34,12 @@ module.exports = async (req, res, next) => {
       field: Yup.string().notRequired(),
       crmv: Yup.string().notRequired(),
       supervisor: Yup.string().notRequired(),
-      email: Yup.string().email().optional(),
+      email: Yup.string().email().notRequired(),
+      image: Yup.string()
+          .test('is-base64', 'A imagem deve estar em formato base64', isBase64)
+          .test('is-file-size-valid',
+              'O tamanho da imagem deve ser menor que 10MB', isFileSizeValid)
+          .notRequired(),
     })
 
     await schemaReport.validate(req.body, {
@@ -27,9 +55,6 @@ module.exports = async (req, res, next) => {
       })
     }
 
-    return res.status(423).json({
-      error: 'Atributos não estão sendo enviados corretamente',
-      messages: errorMessages,
-    })
+    return new ValidationError(errorMessages)
   }
 }

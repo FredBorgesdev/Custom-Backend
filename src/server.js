@@ -2,7 +2,7 @@ const app = require('./app.js')
 const https = require('https')
 const {BASE_PORT, BASE_URL} = require('./urls')
 const fs = require('fs')
-const { register } = require('module')
+const {register} = require('module')
 
 try {
   const privateKey = fs.readFileSync(

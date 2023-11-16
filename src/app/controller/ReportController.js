@@ -13,6 +13,7 @@ class ReportController {
 
     res.setHeader('Content-disposition', `inline filename='${fileName}'`)
     res.setHeader('Content-type', 'application/pdf')
+
     try {
       const authHeader = req.headers.authorization
       const [, token] = authHeader.split(' ')
@@ -26,6 +27,7 @@ class ReportController {
           req.body.field,
           req.body.crmv,
           req.body.supervisor,
+          req.body.image,
           token)
 
       let temperature = ''

@@ -1,9 +1,4 @@
 module.exports = {
-  status: {
-    ok: 200,
-    201: 201,
-    noContent: 204,
-  },
   sizes: {
     font: {
       font9: 9,
@@ -27,6 +22,7 @@ module.exports = {
       day: 50,
       cellSize: 100,
       px400: 400,
+      px250: 150,
       px200: 200,
     },
     divY: {
