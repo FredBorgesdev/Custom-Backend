@@ -1,9 +1,9 @@
 const Yup = require('yup')
-const {ValidationError}= require('../middleware/CustomErrors')
+const {ValidationError} = require('../middleware/CustomErrors')
 
 const isBase64 = (value) => {
-  if (!value) {
-    return false
+  if (!value || value.trim() === '') {
+    return true
   }
 
   const regex = /^data:image\/[a-zA-Z+]+;base64,/
@@ -12,8 +12,8 @@ const isBase64 = (value) => {
 }
 
 const isFileSizeValid = (value) => {
-  if (!value) {
-    return false
+  if (!value || value.trim() === '') {
+    return true
   }
 
   const base64String = value.replace(/^data:image\/[a-zA-Z+]+;base64,/, '')
@@ -23,6 +23,7 @@ const isFileSizeValid = (value) => {
 
   return fileSizeInBytes < maxSizeInBytes
 }
+
 module.exports = async (req, res, next) => {
   try {
     const schemaReport = Yup.object().shape({
@@ -37,8 +38,11 @@ module.exports = async (req, res, next) => {
       email: Yup.string().email().notRequired(),
       image: Yup.string()
           .test('is-base64', 'A imagem deve estar em formato base64', isBase64)
-          .test('is-file-size-valid',
-              'O tamanho da imagem deve ser menor que 10MB', isFileSizeValid)
+          .test(
+              'is-file-size-valid',
+              'O tamanho da imagem deve ser menor que 10MB',
+              isFileSizeValid,
+          )
           .notRequired(),
     })
 
