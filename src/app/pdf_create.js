@@ -42,15 +42,14 @@ async function create(data, infos, res) {
 
     doc.font('Times-Roman')
 
+    createTable(finalData, doc)
+    createPageFooter(doc)
+
     if (infos.image != null) {
       await createHeaderWithImage(doc, infos, period)
     } else {
       createHeader(doc, infos, period)
     }
-
-    createTable(finalData, doc)
-    createPageFooter(doc)
-
     doc.end()
     res.status(200)
   } catch (error) {
@@ -610,34 +609,37 @@ async function createHeaderWithImage(doc, infos, period) {
 }
 
 async function processImage(doc, infos) {
-    let tempDir
-    try {
-      const timestamp = currentTime().replace(/[:/]/g, '');
-  
-      const [mimeType, base64Data] = infos.image.split(';base64,');
-      if (!mimeType || !base64Data) {
-        throw new Error('Invalid base64 image data');
-      }
-  
-      const fileExtension = mimeType.split('/')[1];
-      const imageName = `image_${timestamp}.${fileExtension}`;
-      tempDir = path.join(__dirname, 'temp');
-      const imagePath = path.join(tempDir, imageName);
-  
-      await fs.mkdir(tempDir, { recursive: true });
-  
-      await fs.writeFile(imagePath, Buffer.from(base64Data, 'base64'));
-  
-      await doc.image(imagePath, sizes.margin.X +
-        sizes.divX.px400, sizes.margin.Y, { height: 90 });
-  
-    } catch (error) {
-      throw error; 
-    } finally {
-      await fs.rm(tempDir, { recursive: true });
+  let tempDir
+  try {
+    const timestamp = currentTime().replace(/[:/]/g, '')
+
+    const [mimeType, base64Data] = infos.image.split(';base64,')
+    if (!mimeType || !base64Data) {
+      throw new Error('Invalid base64 image data')
     }
+
+    const fileExtension = mimeType.split('/')[1]
+    const imageName = `image_${timestamp}.${fileExtension}`
+    tempDir = path.join(__dirname, 'temp')
+    const imagePath = path.join(tempDir, imageName)
+
+    await fs.mkdir(tempDir, {recursive: true})
+
+    await fs.writeFile(imagePath, Buffer.from(base64Data, 'base64'))
+
+    await doc.image(imagePath, sizes.margin.X +
+        sizes.divX.px400, sizes.margin.Y, {height: 90})
+
+    await doc.opacity(0.2)
+    await doc.image(imagePath, sizes.margin.X, sizes.margin.imageY,
+        {height: sizes.cell.heightImage})
+  } catch (error) {
+    throw error
+  } finally {
+    await fs.rm(tempDir, {recursive: true})
   }
-  
+}
+
 
 function createPageFooter(doc) {
   const pages = doc.bufferedPageRange()

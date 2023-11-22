@@ -11,12 +11,13 @@ module.exports = {
       Y: 20,
       base: 5,
       word: 30,
-
+      imageY: 300,
     },
     cell: {
       height30: 30,
       height: 20,
       width: 555,
+      heightImage: 500,
     },
     divX: {
       day: 50,
