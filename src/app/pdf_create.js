@@ -1,56 +1,61 @@
 const Pdf = require('pdfkit')
+const fs = require('fs').promises
+const path = require('path')
 const {
   temperatureDate,
   timeStampConverter,
   timeStampConverterInverso,
+  currentTime,
 } = require('../utils')
 const {emptyMessages} = require('../res/strings')
 const {sizes} = require('../res/values')
 
 async function create(data, infos, res) {
-  return new Promise((resolve, reject) => {
-    try {
-      const doc = new Pdf({size: 'A4', bufferPages: true})
-      const buffers = []
+  const doc = new Pdf({size: 'A4', bufferPages: true})
+  const buffers = []
 
-      doc.on('data', (buffer) => {
-        buffers.push(buffer)
-        // Pipe the data directly to the response (res) if provided
-        if (res) {
-          res.write(buffer)
-        }
-      })
-
-      doc.on('end', () => {
-        const pdfBuffer = Buffer.concat(buffers)
-        // End the response (res) if provided
-        if (res) {
-          res.end()
-        }
-        resolve(pdfBuffer)
-      })
-
-      const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
-      const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
-      const finalData = temperatureDate(
-          data,
-          timeStampConverter(infos.startTs).slice(0, 10),
-          timeStampConverter(infos.endTs).slice(0, 10),
-      )
-      const period = `${firstDate} a ${lastDate}`
-
-      doc.font('Times-Roman')
-
-      createHeader(doc, infos, period)
-      createTable(finalData, doc)
-      createPageFooter(doc)
-
-      doc.end()
-      res.status(200)
-    } catch (error) {
-      reject(error)
+  doc.on('data', (buffer) => {
+    buffers.push(buffer)
+    if (res) {
+      res.write(buffer)
     }
   })
+
+  doc.on('end', () => {
+    const pdfBuffer = Buffer.concat(buffers)
+    if (res) {
+      res.end()
+    }
+    return pdfBuffer
+  })
+
+  try {
+    const tempDir = path.join(__dirname, 'temp')
+    await fs.mkdir(tempDir, {recursive: true})
+
+    const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
+    const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
+    const finalData = temperatureDate(data,
+        timeStampConverter(infos.startTs).slice(0, 10),
+        timeStampConverter(infos.endTs).slice(0, 10))
+    const period = `${firstDate} a ${lastDate}`
+
+    doc.font('Times-Roman')
+
+    createTable(finalData, doc)
+    createPageFooter(doc)
+
+    if (infos.image != null) {
+      await createHeaderWithImage(doc, infos, period)
+    } else {
+      createHeader(doc, infos, period)
+    }
+    doc.end()
+    res.status(200)
+  } catch (error) {
+    console.error('Erro ao criar PDF:', error)
+    throw error // Rejeitar a Promise em caso de erro
+  }
 }
 
 function createTable(data, doc) {
@@ -493,6 +498,148 @@ function createHeader(doc, infos, period) {
       sizes.margin.Y * 4 + sizes.margin.Y,
   )
 }
+async function createHeaderWithImage(doc, infos, period) {
+  doc.font('Times-Bold')
+  doc.fontSize(sizes.font.font9)
+
+  doc
+      .rect(sizes.margin.X, sizes.margin.Y,
+          sizes.cell.width, sizes.cell.height30)
+      .stroke()
+  doc
+      .rect(
+          sizes.margin.X + sizes.divX.px250*2,
+          (sizes.margin.Y + sizes.margin.base) * 2,
+          sizes.cell.width - sizes.divX.px250*3 - sizes.margin.base,
+          sizes.cell.height30,
+      )
+      .stroke()
+  doc
+      .rect(
+          sizes.margin.X,
+          (sizes.margin.Y + sizes.margin.base)*2,
+          sizes.cell.width,
+          sizes.cell.height30,
+      )
+      .stroke()
+  doc
+      .rect(
+          sizes.margin.X,
+          (sizes.margin.Y + sizes.margin.base)*3+sizes.margin.base,
+          sizes.cell.width,
+          sizes.cell.height30,
+      )
+      .stroke()
+  doc
+      .rect(
+          sizes.margin.X + sizes.divX.px250,
+          (sizes.margin.Y + sizes.margin.base)*3 +sizes.margin.base,
+          sizes.cell.width - sizes.divX.px250*2 -sizes.margin.base,
+          sizes.cell.height30,
+      )
+      .stroke()
+
+  doc.text(
+      'Nome do Estabelecimento',
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y + sizes.margin.base,
+  )
+
+  doc.text(
+      'CRMV',
+      sizes.margin.X + sizes.divX.px250*2 + sizes.margin.base,
+      sizes.margin.Y * 3 - sizes.margin.base,
+  )
+
+  doc.text(
+      'Responsável Técnico',
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y * 3 - sizes.margin.base,
+  )
+
+  doc.text(
+      'Período do Relatório',
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y * 4 + sizes.margin.base,
+  )
+
+  doc.text(
+      'Equipamento/Setor',
+      sizes.margin.X + sizes.divX.px250 + sizes.margin.base,
+      sizes.margin.Y * 4 + sizes.margin.base,
+  )
+
+  doc.fontSize(sizes.font.font12)
+
+  doc.text(
+      infos.customer,
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y + sizes.margin.Y,
+  )
+  doc.text(
+      infos.crmv,
+      sizes.margin.X + sizes.divX.px250*2 + sizes.margin.base,
+      sizes.margin.Y * 3 + sizes.margin.base * 2,
+  )
+  doc.text(
+      infos.supervisor,
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y * 3 + sizes.margin.base * 2,
+  )
+  doc.text(
+      period,
+      sizes.margin.X + sizes.margin.base,
+      sizes.margin.Y * 4 + sizes.margin.Y,
+  )
+  doc.text(
+      infos.field,
+      sizes.margin.X + sizes.divX.px250 + sizes.margin.base,
+      sizes.margin.Y * 4 + sizes.margin.Y,
+  )
+  doc
+      .rect(sizes.margin.X+sizes.divX.px400,
+          sizes.margin.Y,
+          sizes.cell.width- sizes.divX.px400,
+          sizes.cell.height30*3)
+      .fillAndStroke('white', 'black')
+      .stroke()
+  doc.fill('black')
+
+  await processImage(doc, infos)
+}
+
+async function processImage(doc, infos) {
+  let tempDir
+  try {
+    const timestamp = currentTime().replace(/[:/]/g, '')
+
+    const [mimeType, base64Data] = infos.image.split(';base64,')
+    if (!mimeType || !base64Data) {
+      throw new Error('Invalid base64 image data')
+    }
+
+    const fileExtension = mimeType.split('/')[1]
+    const imageName = `image_${timestamp}.${fileExtension}`
+    tempDir = path.join(__dirname, 'temp')
+    const imagePath = path.join(tempDir, imageName)
+
+    await fs.mkdir(tempDir, {recursive: true})
+
+    await fs.writeFile(imagePath, Buffer.from(base64Data, 'base64'))
+
+    await doc.image(imagePath, sizes.margin.X +
+        sizes.divX.px400, sizes.margin.Y, {height: 90})
+
+    await doc.opacity(0.2)
+    await doc.image(imagePath, sizes.margin.X, sizes.margin.imageY,
+        {height: sizes.cell.heightImage})
+  } catch (error) {
+    throw error
+  } finally {
+    await fs.rm(tempDir, {recursive: true})
+  }
+}
+
 
 function createPageFooter(doc) {
   const pages = doc.bufferedPageRange()
