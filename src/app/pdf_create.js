@@ -610,32 +610,36 @@ async function createHeaderWithImage(doc, infos, period) {
 }
 
 async function processImage(doc, infos) {
-  try {
-    const timestamp = currentTime().replace(/:/g, '-')
-    const imageName = `image_${timestamp}.png`
-    const tempDir = path.join(__dirname, 'temp')
-    const imagePath = path.join(tempDir, imageName)
-
-    // Verifica se o diretório de destino existe
-    await fs.mkdir(tempDir, {recursive: true})
-
-    // Converte a imagem para buffer
-    const buffer = Buffer.from(infos.image, 'base64')
-
-    // Escreve o arquivo de imagem assincronamente
-    await fs.writeFile(imagePath, buffer)
-
-    // Incorpora a imagem no documento
-    await doc.image(imagePath, sizes.margin.X + sizes.divX.px400,
-        sizes.margin.Y, {height: 90})
-
-    // Exclui o arquivo de imagem assincronamente
-    await fs.promises.unlink(imagePath)
-  } catch (error) {
-    console.error('Erro ao incorporar imagem:', error)
-    throw error // Rejeitar a Promise em caso de erro
+    let tempDir
+    try {
+      const timestamp = currentTime().replace(/[:/]/g, '');
+  
+      const [mimeType, base64Data] = infos.image.split(';base64,');
+      if (!mimeType || !base64Data) {
+        throw new Error('Invalid base64 image data');
+      }
+  
+      const fileExtension = mimeType.split('/')[1];
+      const imageName = `image_${timestamp}.${fileExtension}`;
+      tempDir = path.join(__dirname, 'temp');
+      const imagePath = path.join(tempDir, imageName);
+  
+      await fs.mkdir(tempDir, { recursive: true });
+  
+      await fs.writeFile(imagePath, Buffer.from(base64Data, 'base64'));
+  
+      await doc.image(imagePath, sizes.margin.X +
+        sizes.divX.px400, sizes.margin.Y, { height: 90 });
+  
+    } catch (error) {
+      throw error; 
+    } finally {
+      await fs.rm(tempDir, { recursive: true });
+    }
   }
-} function createPageFooter(doc) {
+  
+
+function createPageFooter(doc) {
   const pages = doc.bufferedPageRange()
   for (let i = 0; i < pages.count; i++) {
     doc.switchToPage(i)
