@@ -19,7 +19,7 @@ try {
 
   const httpsServer = https.createServer(credentials, app)
   httpsServer.listen(BASE_PORT, BASE_URL, () => {
-    register(httpsServer)
+    console.log('running on:', BASE_PORT)
   })
 } catch (error) {
   console.error('Erro ao configurar o servidor HTTPS:', error)
