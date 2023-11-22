@@ -45,7 +45,7 @@ async function create(data, infos, res) {
     createTable(finalData, doc)
     createPageFooter(doc)
 
-    if (infos.image != null) {
+    if (infos.image != null && infos.image != '') {
       await createHeaderWithImage(doc, infos, period)
     } else {
       createHeader(doc, infos, period)
@@ -53,8 +53,7 @@ async function create(data, infos, res) {
     doc.end()
     res.status(200)
   } catch (error) {
-    console.error('Erro ao criar PDF:', error)
-    throw error // Rejeitar a Promise em caso de erro
+    throw error
   }
 }
 
@@ -633,6 +632,7 @@ async function processImage(doc, infos) {
     await doc.opacity(0.2)
     await doc.image(imagePath, sizes.margin.X, sizes.margin.imageY,
         {height: sizes.cell.heightImage})
+    await doc.opacity(1)
   } catch (error) {
     throw error
   } finally {

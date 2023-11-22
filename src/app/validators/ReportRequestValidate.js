@@ -2,7 +2,7 @@ const Yup = require('yup')
 const {ValidationError} = require('../middleware/CustomErrors')
 
 const isBase64 = (value) => {
-  if (!value) {
+  if (!value || value.trim() === '') {
     return true
   }
 
@@ -12,7 +12,7 @@ const isBase64 = (value) => {
 }
 
 const isFileSizeValid = (value) => {
-  if (!value) {
+  if (!value || value.trim() === '') {
     return true
   }
 
