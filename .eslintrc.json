@@ -23,5 +23,5 @@
         "comma-style":"warn",
         "linebreak-style":"off"
     },
-    "ignorePatterns":["./node_modules","./res/strings.js","./config/configs.js"]
+    "ignorePatterns":["./node_modules","./res","./config/configs.js"]
 }
