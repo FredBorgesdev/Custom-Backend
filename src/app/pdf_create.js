@@ -43,7 +43,7 @@ async function create(data, infos, res) {
       doc.addPage()
       doc.switchToPage(0)
     }
-    if (infos.image !== '') {
+    if (infos.image !== '' && infos.image) {
       await createHeaderWithImage(doc, infos, period)
       doc.switchToPage(0)
     } else {
@@ -614,7 +614,6 @@ async function processImage(doc, infos) {
   let tempDir
   try {
     const timestamp = currentTime().replace(/[:/]/g, '')
-
     const [mimeType, base64Data] = infos.image.split(';base64,')
     if (!mimeType || !base64Data) {
       throw new Error('Invalid base64 image data')
