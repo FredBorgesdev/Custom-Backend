@@ -30,9 +30,6 @@ async function create(data, infos, res) {
   })
 
   try {
-    const tempDir = path.join(__dirname, 'temp')
-    await fs.mkdir(tempDir, {recursive: true})
-
     const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10)
     const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10)
     const finalData = temperatureDate(data,
@@ -42,14 +39,19 @@ async function create(data, infos, res) {
 
     doc.font('Times-Roman')
 
-    createTable(finalData, doc)
-    createPageFooter(doc)
-
-    if (infos.image != null && infos.image != '') {
+    if (Object.keys(finalData).length>29) {
+      doc.addPage()
+      doc.switchToPage(0)
+    }
+    if (infos.image !== '') {
       await createHeaderWithImage(doc, infos, period)
+      doc.switchToPage(0)
     } else {
       createHeader(doc, infos, period)
     }
+    createTable(finalData, doc)
+    createPageFooter(doc)
+
     doc.end()
     res.status(200)
   } catch (error) {
@@ -201,7 +203,7 @@ function createTable(data, doc) {
     }
     if (lineCount > 29 && aux === false) {
       aux = true
-      doc.addPage()
+      doc.switchToPage(1)
     }
   })
 
@@ -398,6 +400,7 @@ function tableHeader(doc) {
       {lineBreak: false},
   )
 }
+
 function createHeader(doc, infos, period) {
   doc.font('Times-Bold')
   doc.fontSize(sizes.font.font9)
@@ -497,6 +500,7 @@ function createHeader(doc, infos, period) {
       sizes.margin.Y * 4 + sizes.margin.Y,
   )
 }
+
 async function createHeaderWithImage(doc, infos, period) {
   doc.font('Times-Bold')
   doc.fontSize(sizes.font.font9)
@@ -603,7 +607,6 @@ async function createHeaderWithImage(doc, infos, period) {
       .fillAndStroke('white', 'black')
       .stroke()
   doc.fill('black')
-
   await processImage(doc, infos)
 }
 
@@ -626,20 +629,24 @@ async function processImage(doc, infos) {
 
     await fs.writeFile(imagePath, Buffer.from(base64Data, 'base64'))
 
-    await doc.image(imagePath, sizes.margin.X +
+    doc.image(imagePath, sizes.margin.X +
         sizes.divX.px400, sizes.margin.Y, {height: 90})
 
-    await doc.opacity(0.2)
-    await doc.image(imagePath, sizes.margin.X, sizes.margin.imageY,
-        {height: sizes.cell.heightImage})
-    await doc.opacity(1)
+    const pages = doc.bufferedPageRange()
+
+    for (let i = 0; i < pages.count; i++) {
+      doc.switchToPage(i)
+      doc.opacity(0.2)
+      doc.image(imagePath, sizes.margin.X, sizes.margin.imageY,
+          {height: sizes.cell.heightImage})
+      doc.opacity(1)
+    }
   } catch (error) {
     throw error
   } finally {
     await fs.rm(tempDir, {recursive: true})
   }
 }
-
 
 function createPageFooter(doc) {
   const pages = doc.bufferedPageRange()
