@@ -13,6 +13,7 @@ class ReportController {
 
     res.setHeader('Content-disposition', `inline filename='${fileName}'`)
     res.setHeader('Content-type', 'application/pdf')
+
     try {
       const authHeader = req.headers.authorization
       const [, token] = authHeader.split(' ')
@@ -26,6 +27,7 @@ class ReportController {
           req.body.field,
           req.body.crmv,
           req.body.supervisor,
+          req.body.image,
           token)
 
       let temperature = ''
@@ -42,26 +44,34 @@ class ReportController {
       const reportPDF = await pdfUtils.create(temperature, reqmodel, res)
 
       if (req.body.email) {
-        // Email data variables
-        const message = emailServiceStrings.reportEmailMessage +
-          utils.currentTime() + '.'
-
-        const attachments = [
-          {
-            filename: fileName,
-            content: reportPDF,
-          },
-        ]
-
-        // Mailer call
-        mailer.sendEmail(
-            req.body.email,
-            emailServiceStrings.reportEmailSubject,
-            message,
-            attachments)
+        this._emailHandler(fileName, reportPDF, req.body.email)
       }
     } catch (error) {
       throw new UnidentifiedError(error.status, error.message)
+    }
+  }
+
+  _emailHandler(fileName, pdf, email) {
+    try {
+      // Email data variables
+      const message = emailServiceStrings.reportEmailMessage +
+    utils.currentTime() + '.'
+
+      const attachments = [
+        {
+          filename: fileName,
+          content: pdf,
+        },
+      ]
+
+      // Mailer call
+      mailer.sendEmail(
+          email,
+          emailServiceStrings.reportEmailSubject,
+          message,
+          attachments)
+    } catch (error) {
+      throw error
     }
   }
 }

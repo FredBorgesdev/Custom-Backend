@@ -25,6 +25,7 @@ module.exports = async (req, res, next) => {
         errorMessages[error.path] = error.errors.join(' ')
       })
     }
-    throw new ValidationError(errorMessages)
+
+    return new ValidationError(errorMessages)
   }
 }

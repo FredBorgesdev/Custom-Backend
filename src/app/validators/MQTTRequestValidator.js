@@ -1,6 +1,7 @@
 const yup = require('yup')
 const {ValidationError} = require('../middleware/CustomErrors')
 
+
 module.exports = async (req, res, next) => {
   try {
     const payload = req.body
@@ -22,12 +23,6 @@ module.exports = async (req, res, next) => {
     // If validation passes, call the next middleware
     next()
   } catch (err) {
-    const errorMessages = {}
-    if (err.inner && err.inner.length > 0) {
-      err.inner.forEach((error) => {
-        errorMessages[error.path] = error.errors.join(' ')
-      })
-    }
-    throw new ValidationError(errorMessages)
+    return new ValidationError(err)
   }
 }
