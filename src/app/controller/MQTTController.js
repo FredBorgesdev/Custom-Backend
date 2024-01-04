@@ -41,7 +41,8 @@ class MQTTController {
     try {
       await mqttService.publishTelemetry(topic, message, res)
     } catch (err) {
-      throw new InternalServerError()
+      console.log(err.message)
+      throw new InternalServerError(err.message)
     }
   }
 }

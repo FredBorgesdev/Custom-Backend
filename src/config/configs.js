@@ -6,6 +6,6 @@ module.exports = {
   EMAIL_SERVICE_PORT: 465,
   EMAIL_SERVICE_USER: 'seuiotew@iotew.com.br',
   EMAIL_SERVICE_PASSWORD: 'Iotew@2021',
-  MQTT_SERVICE_USER: 'iotewapi',
-  MQTT_SERVICE_PASSWORD: 'Iotew@2021',
+  MQTT_SERVICE_USER: 'iotew',
+  MQTT_SERVICE_PASSWORD: 'Iotew123',
 }

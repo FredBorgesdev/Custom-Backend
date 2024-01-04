@@ -16,7 +16,6 @@ module.exports = async (req, res, next) => {
     return next()
   } catch (err) {
     const errorMessages = {}
-
     if (err.inner && err.inner.length > 0) {
       err.inner.forEach((error) => {
         errorMessages[error.path] = error.errors.join(' ')
