@@ -1,4 +1,4 @@
-const {Model, DataTypes} = require('sequelize')
+// const {Model, DataTypes} = require('sequelize')
 const {timeStampConverter, addCelsius} = require('../../utils')
 
 module.exports = class Temperature {

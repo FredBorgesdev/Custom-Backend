@@ -1,4 +1,6 @@
 const Yup = require('yup')
+const {ValidationError} = require('../middleware/CustomErrors')
+
 
 module.exports = async (data) => {
   try {
@@ -22,6 +24,6 @@ module.exports = async (data) => {
         errorMessages[error.path] = error.errors.join(' ')
       })
     }
-    return {valid: false, errors: errorMessages}
+    throw new ValidationError(errorMessages)
   }
 }
