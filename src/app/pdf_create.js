@@ -6,7 +6,7 @@ const {
   timeStampConverter,
   timeStampConverterInverso,
   currentTime,
-} = require('../utils')
+} = require('./utils/report')
 const {emptyMessages} = require('../res/strings')
 const {sizes} = require('../res/values')
 

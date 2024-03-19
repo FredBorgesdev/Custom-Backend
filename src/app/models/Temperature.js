@@ -1,5 +1,5 @@
 // const {Model, DataTypes} = require('sequelize')
-const {timeStampConverter, addCelsius} = require('../../utils')
+const {timeStampConverter, addCelsius} = require('../utils/report')
 
 module.exports = class Temperature {
   // static init(sequelize) {
