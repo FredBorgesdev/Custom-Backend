@@ -1,6 +1,5 @@
 const yup = require('yup')
-const {ValidationError} = require('../middleware/CustomErrors')
-
+const {HandleValidation} = require('../utils/HandleErrors')
 
 module.exports = async (req, res, next) => {
   try {
@@ -23,6 +22,6 @@ module.exports = async (req, res, next) => {
     // If validation passes, call the next middleware
     next()
   } catch (err) {
-    return new ValidationError(err)
+    HandleValidation(err)
   }
 }

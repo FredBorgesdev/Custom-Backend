@@ -1,5 +1,5 @@
 const Yup = require('yup')
-const {ValidationError} = require('../middleware/CustomErrors')
+const {HandleValidation} = require('../utils/HandleErrors')
 
 
 module.exports = async (data) => {
@@ -17,13 +17,6 @@ module.exports = async (data) => {
     })
     return {valid: true, errors: []}
   } catch (err) {
-    const errorMessages = {}
-
-    if (err.inner && err.inner.length > 0) {
-      err.inner.forEach((error) => {
-        errorMessages[error.path] = error.errors.join(' ')
-      })
-    }
-    throw new ValidationError(errorMessages)
+    HandleValidation(err)
   }
 }
