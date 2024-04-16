@@ -12,7 +12,7 @@ module.exports = {
     GENERATE: '/report/generate',
 
   },
-  PROTOTYPE: {
+  REGISTER_DATA: {
     PAYLOAD: '/prototype/payload',
     VIEW: '/prototype/timeseries',
   },
@@ -21,8 +21,8 @@ module.exports = {
     ALARM: `${BASE_TB_URL}/alarm`,
     VALUE_TS: '/values/timeseries?',
   },
-  PROTOTYPE_SERVICE: {
-
+  PROTOTYPE_HOOK: {
+    API_HOOK: `${BASE_API}/hook/telemetry`
   },
   LOGIN_TB: `${BASE_TB_URL}/auth/login`,
   REFRESH_TB: `${BASE_TB_URL}/auth/token`,

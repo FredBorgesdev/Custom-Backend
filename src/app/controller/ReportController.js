@@ -1,4 +1,4 @@
-const utils = require('../../utils')
+const utils = require('../utils/report')
 const {emailServiceStrings} = require('../../res/strings')
 const pdfUtils = require('../pdf_create')
 const service = require('../service/ReportService')

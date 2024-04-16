@@ -1,9 +1,9 @@
 const jwt = require('jsonwebtoken')
 const {PRIVATE_KEY} = require('../../config/configs')
 const {promisify} = require('util')
-const {BASE_API} = require('../../urls')
+const {BASE_API,PROTOTYPE_HOOK: PROTOTYPE_HOOK} = require('../../urls')
 
-const publicEndpoints = [BASE_API]
+const publicEndpoints = [BASE_API,PROTOTYPE_HOOK]
 
 module.exports = async (req, res, next) => {
   if (publicEndpoints.includes(req.path)) return next()
