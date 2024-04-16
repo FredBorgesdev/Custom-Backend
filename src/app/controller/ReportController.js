@@ -47,7 +47,7 @@ class ReportController {
         this._emailHandler(fileName, reportPDF, req.body.email)
       }
     } catch (error) {
-      return res.status(error.status).json({error:error.message})
+      throw new UnidentifiedError(error.status, error.message)
     }
   }
 
