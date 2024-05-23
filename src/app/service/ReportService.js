@@ -33,7 +33,7 @@ class ReportService {
         throw new InternalServerError()
       }
     } catch (error) {
-      throw error
+      return error
     }
   }
 
@@ -72,7 +72,7 @@ class ReportService {
         throw new UnidentifiedError(response.status, response.statusText)
       }
     } catch (error) {
-      throw error
+      return error
     }
   }
 }
