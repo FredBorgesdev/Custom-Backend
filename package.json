@@ -7,7 +7,7 @@
         "start": "node src/server.js"
     },
     "dependencies": {
-        "cassandra-driver": "^4.7.2",
+        "cassandra-driver": "^4.8.0",
         "cors": "^2.8.5",
         "express": "^4.19.2",
         "express-validator": "^7.0.1",

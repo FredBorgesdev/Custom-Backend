@@ -34,6 +34,9 @@ class App {
   routes() {
     this.server.set('base_url', BASE_API)
     this.server.use(BASE_API, routes)
+    this.server.get('/', (req, res) => {
+      // res.status(200).json({message: 'Bem vindo a IoTew API'})
+    })
   }
 }
 module.exports = new App().server

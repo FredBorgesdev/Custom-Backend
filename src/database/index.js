@@ -1,24 +1,28 @@
-const {Client} = require('cassandra-driver')
-const {Sequelize, QueryTypes} = require('sequelize')
-const Temperature = require('../app/models/Temperature')
+// const {Client} = require('cassandra-driver') //
+// const {Sequelize, QueryTypes} = require('sequelize') //
+// const Temperature = require('../app/models/Temperature') //
 
-const client = new Client({
-  contactPoints: ['127.0.0.1'],
-  localDataCenter: 'datacenter1',
-  keyspace: 'thingsboard',
-})
-const models = [
-  // Temperature,
-]
+// const client = new Client({ // **COMENTE ou REMOVA**
+//   contactPoints: ['127.0.0.1'],
+//   localDataCenter: 'datacenter1',
+//   keyspace: 'thingsboard',
+// })
+// const models = [ // **COMENTE ou REMOVA**
+//   // Temperature,
+// ]
+
 class Database {
   constructor() {
     this.init()
   }
   init() {
-    connectPostgress()
-    connectCassandra()
+    console.log('Ambiente local: Ignorando conexões diretas ao PostgreSQL e Cassandra.');
+    // connectPostgress()
+    // connectCassandra()
   }
 }
+
+/*
 function connectPostgress() {
   this.postgres = new Sequelize('postgres://postgres:postgres@127.0.0.1:5432/', {
     dialect: 'postgres',
@@ -36,24 +40,12 @@ function connectPostgress() {
       .authenticate()
       .then(() => {
         console.log('Conexão com o PostgreSQL estabelecida')
-        this.postgres
-            .query('SELECT * FROM information_schema.tables', {
-              type: QueryTypes.SELECT,
-            })
-            .then((tables) => {
-              // console.log('Tabelas no PostgreSQL:')
-              tables.forEach((table) => {
-                // console.log('Tabela:', table.table_name)
-              })
-            })
-            .catch((error) => {
-              // console.error('Erro ao listar as tabelas no PostgreSQL:', error)
-            })
       })
       .catch((err) => {
-      // console.error('Erro ao conectar com o PostgreSQL\n', err.message);
+      console.error('Erro ao conectar com o PostgreSQL (esperado no ambiente local sem DB configurado):', err.message);
       })
 }
+
 function connectCassandra() {
   this.cassandra = new Client({
     contactPoints: ['127.0.0.1'],
@@ -64,7 +56,9 @@ function connectCassandra() {
         console.log('Conexão com o Cassandra estabelecida')
       })
       .catch((err) => {
-      // console.error('Erro ao conectar com o Cassandra\n', err.innerErrors)
+      console.error('Erro ao conectar com o Cassandra (esperado no ambiente local sem DB configurado):', err.innerErrors);
       })
 }
+*/
+
 module.exports = new Database()

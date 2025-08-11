@@ -1,4 +1,4 @@
-const BASE_URL = 'app.iotew.com.br'
+const BASE_URL = 'next.iotew.com.br'
 const BASE_TB_URL = `https://${BASE_URL}/api`
 const BASE_API = '/api/itw'
 const BASE_PLUGIN = '/plugins'
@@ -29,4 +29,3 @@ module.exports = {
   MQTT_URL: '/mqtt',
   NOTHING: ``,
 }
-

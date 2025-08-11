@@ -4,7 +4,7 @@ module.exports = {
       font9: 9,
       font10: 10,
       font11: 11,
-      font12: 12,
+      font12: 10,
     },
     margin: {
       X: 20,
@@ -20,11 +20,13 @@ module.exports = {
       heightImage: 500,
     },
     divX: {
-      day: 50,
-      cellSize: 100,
+      day: 40,
+      cellSize: 120,
+      // horarioWidth: 45,
+      // tempWidth: 55,
       px400: 400,
       px250: 150,
-      px200: 200,
+      px200: 200, 
     },
     divY: {
 

@@ -58,8 +58,8 @@ function timeStampConverterInverso(ts) {
 }
 
 function addCelsius(value) {
-  if (value !== 'not_found' && value !== 'nan') return value + 'C°'
-  else return '*'
+  const number = parseFloat(value);
+  return !isNaN(number) ? number.toFixed(1) + '' : '*';
 }
 
 function setBetween(start, end) {
@@ -94,7 +94,7 @@ function temperatureDate(data, start, end) {
     filteredList[date] = {
       morning: {ts: 'SM', value: '*'},
       afternoon: {ts: 'SM', value: '*'},
-      evening: {ts: 'SM', value: '*'},
+      evening: {ts: 'SM', value: '*'}, 
     }
   })
 
