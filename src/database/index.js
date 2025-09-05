@@ -2,12 +2,12 @@
 // const {Sequelize, QueryTypes} = require('sequelize') //
 // const Temperature = require('../app/models/Temperature') //
 
-// const client = new Client({ // **COMENTE ou REMOVA**
+// const client = new Client({ //
 //   contactPoints: ['127.0.0.1'],
 //   localDataCenter: 'datacenter1',
 //   keyspace: 'thingsboard',
 // })
-// const models = [ // **COMENTE ou REMOVA**
+// const models = [ //
 //   // Temperature,
 // ]
 

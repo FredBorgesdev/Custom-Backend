@@ -4,6 +4,12 @@ class BadRequestError extends Error {
     this.status = 400
   }
 }
+class UnauthorizedError extends Error {
+  constructor(message = 'Unauthorized') {
+    super(message)
+    this.status = 401
+  }
+}
 
 class NotFoundError extends Error {
   constructor(message = 'Not Found') {
@@ -21,6 +27,19 @@ class InternalServerError extends Error {
   constructor(message = 'Internal Server Error') {
     super(message)
     this.status = 500
+  }
+}
+class BadGateway extends Error {
+  constructor(message = 'Bad Gateway') {
+    super(message)
+    this.status = 502
+  }
+}
+
+class ServiceUnavalilable extends Error {
+  constructor(message = 'Service Unavailable') {
+    super(message)
+    this.status = 503
   }
 }
 
@@ -53,6 +72,14 @@ class UnidentifiedError extends Error {
     this.message = message
   }
 }
+class ImageError extends Error {
+  constructor(message = 'Image Error') {
+    super(message)
+    this.status = 415
+    this.message = message
+  }
+}
+
 function errorMiddleware(err, req, res, next) {
   const errorMappings = {
     BadRequestError: 400,
@@ -62,6 +89,10 @@ function errorMiddleware(err, req, res, next) {
     NoContentError: 204,
     ValidationError: 422,
     TooManyError: 423,
+    ImageError: 415,
+    BadGateway: 502,
+    ServiceUnavalilable: 503,
+    UnauthorizedError: 401
   }
   const errorType = err.constructor.name
 
@@ -82,4 +113,8 @@ module.exports = {
   TooManyError,
   UnidentifiedError,
   errorMiddleware,
+  ServiceUnavalilable,
+  BadGateway,  
+  UnauthorizedError,
+  ImageError
 }

@@ -3,17 +3,16 @@ const configs = require('../config/configs')
 
 class Mailer {
   constructor() {
-    // SMTP data variables
+    
     this.service = configs.EMAIL_SERVICE_ADDRESS
     this.port = configs.EMAIL_SERVICE_PORT
     this.username = configs.EMAIL_SERVICE_USER
     this.password = configs.EMAIL_SERVICE_PASSWORD
 
-    // SMTP transporter object
     this.transporter = nodemailer.createTransport({
-      host: this.service, // Changed from 'service' to 'host'
+      host: this.service,
       port: this.port,
-      secure: true, // Added 'secure' option
+      secure: true,
       auth: {
         user: this.username,
         pass: this.password,
