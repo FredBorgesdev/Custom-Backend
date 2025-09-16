@@ -32,6 +32,18 @@ async function create(data, infos, res = null) {
       const firstDate = timeStampConverterInverso(infos.startTs).slice(0, 10);
       const lastDate = timeStampConverterInverso(infos.endTs).slice(0, 10);
 
+      let tipoRegistro = '';
+      let numeroRegistro = '';
+
+      if (infos.crmv && infos.crmv.includes(':')) {
+        const partes = infos.crmv.split(':');
+        tipoRegistro = partes[0].trim();
+        numeroRegistro = partes[1].trim();
+      } else if (infos.crmv) {
+        tipoRegistro = infos.crmv.trim();
+        numeroRegistro = '';
+      }
+
       const finalData = temperatureDate(
         data,
         timeStampConverter(infos.startTs).slice(0, 10),
@@ -48,10 +60,10 @@ async function create(data, infos, res = null) {
       }
 
       if (infos.image && infos.image.length > 100) {
-        await createHeaderWithImage(doc, infos, period);
+        await createHeaderWithImage(doc, infos, period, tipoRegistro, numeroRegistro);
         doc.switchToPage(0);
       } else {
-        createHeader(doc, infos, period);
+        createHeader(doc, infos, period, tipoRegistro, numeroRegistro);
       }
 
       createTable(finalData, doc);
@@ -206,7 +218,7 @@ function tableHeader(doc) {
   doc.text('Dia', sizes.margin.X + 6 + sizes.margin.base, sizes.divY.cellSize + 12 + sizes.margin.base);
   doc.rect(sizes.margin.X, sizes.divY.cellSize, sizes.divX.day, sizes.cell.height * 2).stroke();
 
-  // Manhã
+
   doc.rect(morningXStart, sizes.divY.cellSize, sizes.divX.cellSize, sizes.cell.height).stroke();
   doc.fill('black');
   doc.text('Manhã', morningXStart * 1.20 + sizes.margin.word, sizes.divY.cellSize + 2 + sizes.margin.base);
@@ -217,7 +229,7 @@ function tableHeader(doc) {
   doc.rect(morningXStart, sizeYDiv, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
   doc.text('Temp. (ºC)', morningXStart + sizes.divX.cellSize * 0.48 + sizes.margin.base, sizeYDiv + 2 + sizes.margin.base);
 
-  // Tarde
+
   doc.rect(lateXStart, sizes.divY.cellSize, sizes.divX.cellSize, sizes.cell.height).stroke();
   doc.fill('black');
   doc.text('Tarde', lateXStart * 1.10 + sizes.margin.word, sizes.divY.cellSize + 2 + sizes.margin.base);
@@ -228,7 +240,7 @@ function tableHeader(doc) {
   doc.rect(lateXStart, sizeYDiv, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
   doc.text('Temp. (ºC)', lateXStart + sizes.divX.cellSize * 0.48 + sizes.margin.base, sizeYDiv + 2 + sizes.margin.base);
 
-  // Noite
+
   doc.rect(nightXStart, sizes.divY.cellSize, sizes.divX.cellSize, sizes.cell.height).stroke();
   doc.fill('black');
   doc.text('Noite', nightXStart * 1.05 + sizes.margin.word, sizes.divY.cellSize + 2 + sizes.margin.base);
@@ -239,10 +251,10 @@ function tableHeader(doc) {
   doc.rect(nightXStart, sizeYDiv, sizes.divX.cellSize / 2, sizes.cell.height).stroke();
   doc.text('Temp. (ºC)', nightXStart + sizes.divX.cellSize * 0.48 + sizes.margin.base, sizeYDiv + 2 + sizes.margin.base);
 
-  // Rubrica e Observações (Layout Original)
+
   doc.rect(nightXStart + sizes.divX.cellSize, sizes.divY.cellSize, 80, sizes.cell.height * 2).stroke();
   doc.text('Rubrica', nightXStart + sizes.divX.cellSize + 15 + sizes.margin.base, sizes.divY.cellSize + 12 + sizes.margin.base, { lineBreak: false });
-  // AJUSTADO: Posição X do título 'Observações' movida para a esquerda
+
   doc.text('Observações', nightXStart + sizes.divX.cellSize * 2 - 43 + sizes.margin.base, sizes.divY.cellSize + 12 + sizes.margin.base, { lineBreak: false });
   
   // Retorna para fonte normal
@@ -256,16 +268,16 @@ function createHeader(doc, infos, period) {
   doc.text('Responsável Técnico', sizes.margin.X + sizes.margin.base, sizes.margin.Y * 3 - sizes.margin.base);
   doc.text('Período do Relatório', sizes.margin.X + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.base);
   doc.text('Equipamento/Setor', sizes.margin.X + sizes.divX.px200 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.base);
-  doc.text('CRMV', sizes.margin.X + sizes.divX.px400 + sizes.margin.base, sizes.margin.Y * 3 - sizes.margin.base);
+  doc.text(tipoRegistro, sizes.margin.X + sizes.divX.px400 + sizes.margin.base, sizes.margin.Y * 3 - sizes.margin.base);
   
-  // Desenho da estrutura do cabeçalho
+ 
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30).stroke();
   doc.rect(sizes.margin.X + sizes.divX.px400, (sizes.margin.Y + sizes.margin.base) * 2, sizes.cell.width - sizes.divX.px400, sizes.cell.height30).stroke();
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30 * 2).stroke();
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30 * 3).stroke();
   doc.rect(sizes.margin.X + sizes.divX.px200, sizes.margin.Y * 4, sizes.cell.width - sizes.divX.px200, sizes.cell.height30).stroke();
   
-  // Retorna para fonte normal para o conteúdo
+
   doc.font('Helvetica');
   doc.fontSize(sizes.font.font12);
   doc.text(infos.customer, sizes.margin.X + sizes.margin.base, sizes.margin.Y + sizes.margin.Y);
@@ -275,35 +287,34 @@ function createHeader(doc, infos, period) {
   doc.text(infos.field, sizes.margin.X + sizes.divX.px200 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y);
 }
 
-async function createHeaderWithImage(doc, infos, period) {
-  // Títulos em negrito
+async function createHeaderWithImage(doc, infos, period, tipoRegistro, numeroRegistro) {
+
   doc.font('Helvetica-Bold').fontSize(sizes.font.font11);
   doc.text('Nome do Estabelecimento', sizes.margin.X + sizes.margin.base, sizes.margin.Y + sizes.margin.base);
   doc.text('Responsável Técnico', sizes.margin.X + sizes.margin.base, sizes.margin.Y * 3 - sizes.margin.base);
   doc.text('Período do Relatório', sizes.margin.X + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.base);
   doc.text('Equipamento/Setor', sizes.margin.X + sizes.divX.px250 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.base);
-  doc.text('CRMV', sizes.margin.X + sizes.divX.px250 * 2 + sizes.margin.base, sizes.margin.Y * 3 - sizes.margin.base);
+  doc.text(tipoRegistro, sizes.margin.X + sizes.divX.px250 * 2 + sizes.margin.base, sizes.margin.Y * 3 - sizes.margin.base);
 
-  // Desenho da estrutura
+
   doc.rect(sizes.margin.X, sizes.margin.Y, sizes.cell.width, sizes.cell.height30).stroke();
   doc.rect(sizes.margin.X + sizes.divX.px250 * 2, (sizes.margin.Y + sizes.margin.base) * 2, sizes.cell.width - sizes.divX.px250 * 3 - sizes.margin.base, sizes.cell.height30).stroke();
   doc.rect(sizes.margin.X, (sizes.margin.Y + sizes.margin.base) * 2, sizes.cell.width, sizes.cell.height30).stroke();
   doc.rect(sizes.margin.X, (sizes.margin.Y + sizes.margin.base) * 3 + sizes.margin.base, sizes.cell.width, sizes.cell.height30).stroke();
   doc.rect(sizes.margin.X + sizes.divX.px250, (sizes.margin.Y + sizes.margin.base) * 3 + sizes.margin.base, sizes.cell.width - sizes.divX.px250 * 2 - sizes.margin.base, sizes.cell.height30).stroke();
 
-  // Retorna para fonte normal para o conteúdo
   doc.font('Helvetica');
   doc.fontSize(sizes.font.font12);
   doc.text(infos.customer, sizes.margin.X + sizes.margin.base, sizes.margin.Y + sizes.margin.Y);
-  doc.text(infos.crmv, sizes.margin.X + sizes.divX.px250 * 2 + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base * 2);
+  doc.text(numeroRegistro, sizes.margin.X + sizes.divX.px250 * 2 + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base * 2);
   doc.text(infos.supervisor, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 3 + sizes.margin.base * 2);
   doc.text(period, sizes.margin.X + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y);
   doc.text(infos.field, sizes.margin.X + sizes.divX.px250 + sizes.margin.base, sizes.margin.Y * 4 + sizes.margin.Y);
   
-  // Caixa da imagem
   doc.rect(sizes.margin.X + sizes.divX.px400, sizes.margin.Y, sizes.cell.width - sizes.divX.px400, sizes.cell.height30 * 3).fillAndStroke('white', 'black');
   doc.fill('black');
   await processImage(doc, infos);
+  
 }
 
 async function processImage(doc, infos) {
@@ -324,7 +335,6 @@ async function processImage(doc, infos) {
 
     await fs.writeFile(imagePath, Buffer.from(base64Data, 'base64'));
 
-    // Define a área total para o logo (o container branco)
     const logoContainer = {
       x: sizes.margin.X + sizes.divX.px400,
       y: sizes.margin.Y,
@@ -332,10 +342,8 @@ async function processImage(doc, infos) {
       height: sizes.cell.height30 * 3
     };
 
-    const padding = 5; // Define uma margem interna de 5 pontos
+    const padding = 5;
 
-    // A imagem será posicionada dentro do container, considerando o padding.
-    // A opção 'fit' garante que a proporção da imagem seja MANTIDA.
     doc.image(imagePath, logoContainer.x + padding, logoContainer.y + padding, {
       fit: [logoContainer.width - (padding * 2), logoContainer.height - (padding * 2)],
       align: 'center',

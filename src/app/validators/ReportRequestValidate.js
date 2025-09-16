@@ -19,7 +19,7 @@ const isFileSizeValid = (value) => {
   const base64String = value.replace(/^data:image\/[a-zA-Z+]+;base64,/, '')
   const fileSizeInBytes = (base64String.length * 3) / 4 - 2
 
-  const maxSizeInBytes = 10 * 1024 * 1024 // 10MB
+  const maxSizeInBytes = 10 * 1024 * 1024
 
   return fileSizeInBytes < maxSizeInBytes
 }

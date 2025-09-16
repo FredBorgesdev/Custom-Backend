@@ -23,10 +23,7 @@ class ReportService {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
         }
-      };
-
-      // Confirme o que 'fetchCustom' espera: se ele já injeta o token do segundo argumento nos headers,
-      // então o 'Authorization' em 'options.headers' é redundante, mas não deve causar problemas.
+      }; 
       console.log('ReportService: Chamando fetchCustom para telemetria...');
       const response = await fetchCustom(url, token, options, 'GET');
       console.log(`ReportService: Resposta de telemetria - Status: ${response.status} (${response.statusText})`);
@@ -45,10 +42,8 @@ class ReportService {
           throw new NoContentError(result.errors.join(', ')); // Passa os erros formatados
         }
       } else {
-        // Loga mais detalhes em caso de erro na resposta HTTP
-        const errorText = await response.text(); // Tenta ler o corpo do erro
+        const errorText = await response.text();
         console.error(`ReportService: Erro ao buscar telemetria do ThingsBoard: Status ${response.status} - ${response.statusText}. Corpo do erro: ${errorText}`);
-        // Lança um erro customizado mais apropriado
         if (response.status === 401 || response.status === 403) {
           throw new UnidentifiedError(response.status, `Autenticação ou Permissão negada no ThingsBoard. Verifique o token ou as permissões.`);
         } else if (response.status === 404) {
@@ -60,11 +55,10 @@ class ReportService {
       }
     } catch (error) {
       console.error('ReportService: Erro na função fetchTemperature:', error.message || error);
-      // Re-lança o erro para que o ReportController possa tratá-lo adequadamente
       if (error instanceof NoContentError || error instanceof InternalServerError || error instanceof UnidentifiedError) {
-        throw error; // Já é um erro customizado, apenas re-lança
+        throw error;
       }
-      throw new InternalServerError('Erro interno ao processar requisição de telemetria.'); // Lança um erro genérico para outros casos
+      throw new InternalServerError('Erro interno ao processar requisição de telemetria.');
     }
   }
 
